@@ -110,7 +110,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
             <span class="bt-cls" id="btCls"></span>
             <canvas class="bt-face" id="btFace" width="32" height="32" aria-hidden="true"></canvas>
             <div class="bt-st"><b id="btName"></b><span class="hp"><i id="btBar"></i></span><small id="btHp"></small></div>
-            <div class="me"><b>きみ</b><small id="meHp"></small></div>
+            <div class="me"><b id="meName"></b><small id="meHp"></small></div>
           </div>
           <div class="ui-box" id="uiBox">
             <p class="ui-msg"><span id="uiTxt" aria-hidden="true"></span><b class="nx" id="uiNx" aria-hidden="true">▼</b><span class="sr" id="uiSr" aria-live="polite"></span></p>
@@ -730,20 +730,22 @@ document.fonts&&document.fonts.ready.then(drawOv);
 /* 会話と戦い: 先生にぶつかる → 話しかけられる（戦う／やめる） → 戦い
    コマンド: 先生の言うことを聞く・反抗する・逃げ出す・特殊スキル（叫ぶ・チャイムのまね・黒板をひっかく）
    どのコマンドでも先生に 2〜6 のダメージが入るので、どれをえらんでも かならず たおせる（ユーザーの指示）
-   先生の こうげきで きみの HP は へるが、1 より下にはならない（負けない）。たおした先生は、校舎の外に出るまで教室からいなくなる */
+   主人公の名前は HERO_NAME（いまは「れいや」。ユーザーが「一旦」と決めた名前）
+   先生の こうげきで 主人公の HP は へるが、1 より下にはならない（負けない）。たおした先生は、校舎の外に出るまで教室からいなくなる */
 const uiEl=document.getElementById('ui'),btEl=document.getElementById('bt'),uiBox=document.getElementById('uiBox'),uiTxt=document.getElementById('uiTxt'),uiNx=document.getElementById('uiNx'),uiSr=document.getElementById('uiSr'),uiCmds=document.getElementById('uiCmds');
 const btFace=document.getElementById('btFace'),btName=document.getElementById('btName'),btBar=document.getElementById('btBar'),btHp=document.getElementById('btHp'),btCls=document.getElementById('btCls'),meHp=document.getElementById('meHp');
 let ui=null,typeT=0;
+const HERO_NAME='れいや';document.getElementById('meName').textContent=HERO_NAME;
 const dice=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const CMDS=[['listen','先生の言うことを聞く'],['rebel','反抗する'],['run','逃げ出す'],['skill','特殊スキル']];
 const SKILLS=[['shout','叫ぶ'],['chime','チャイムのまね'],['board','黒板をひっかく'],['back','もどる']];
 const ACT={
- listen:n=>[['きみは 先生の言うことを すなおに 聞いた。',`${n.name}は 感動して 泣きだした！`],dice(2,4)],
- rebel:n=>[['きみは「いやです！」と 反抗した！',`${n.name}の 心が ゆれた！`],dice(3,5)],
- run:n=>[['きみは 教室から 逃げ出した！',`${n.name}は 追いかけてきて、すべって ころんだ！`],dice(2,4)],
- shout:n=>[['きみは おなかの底から 叫んだ！「わーーーっ！！」',`${n.name}の 耳が キーンと なった！`],dice(4,6)],
- chime:n=>[['きみは「キーンコーンカーンコーン」と チャイムの まねをした！',`${n.name}は 授業が 終わったと かんちがいした！`],dice(3,6)],
- board:n=>[['きみは 黒板を ツメで ひっかいた！ キキーーッ！',`${n.name}は 耳を ふさいだ！`],dice(4,5)]};
+ listen:n=>[[`${HERO_NAME}は 先生の言うことを すなおに 聞いた。`,`${n.name}は 感動して 泣きだした！`],dice(2,4)],
+ rebel:n=>[[`${HERO_NAME}は「いやです！」と 反抗した！`,`${n.name}の 心が ゆれた！`],dice(3,5)],
+ run:n=>[[`${HERO_NAME}は 教室から 逃げ出した！`,`${n.name}は 追いかけてきて、すべって ころんだ！`],dice(2,4)],
+ shout:n=>[[`${HERO_NAME}は おなかの底から 叫んだ！「わーーーっ！！」`,`${n.name}の 耳が キーンと なった！`],dice(4,6)],
+ chime:n=>[[`${HERO_NAME}は「キーンコーンカーンコーン」と チャイムの まねをした！`,`${n.name}は 授業が 終わったと かんちがいした！`],dice(3,6)],
+ board:n=>[[`${HERO_NAME}は 黒板を ツメで ひっかいた！ キキーーッ！`,`${n.name}は 耳を ふさいだ！`],dice(4,5)]};
 const TAUNT=['「廊下に 立ってなさい！」','「宿題を 2倍にします！」','チョークを 投げてきた！','「先生の目を 見なさい！」','黒板を バンッと たたいた！','「静かに しなさい！」'];
 function talk(n){keys.clear();dash=false;n.dir=[3,2,1,0][P.dir];ui={k:'talk',n,mode:'pick',opts:[['fight','戦う'],['no','やめる']],sel:0};show(`${n.cls}の ${n.name}「${n.line}」`)}
 function battle(n){ui={k:'battle',n,hp:n.hp,max:n.hp,me:20,meMax:20,mode:'msg',sel:0,last:0};
@@ -757,7 +759,7 @@ function pick(id){const n=ui.n;
  const[ls,d]=ACT[id](n),q=[...ls,[`${n.name}に ${d}の ダメージ！`,()=>{ui.hp=Math.max(0,ui.hp-d);hit(btFace,'hit')}]];
  if(ui.hp-d<=0){q.push([`${n.name}を たおした！`,()=>hit(btFace,'gone')],`${n.name}「……今日は 自習に します」`,`${n.name}は 職員室に 帰っていった。`);say(q,()=>{beaten.add(n.id);uiClose();fadeAt=performance.now()});return}
  const t=TAUNT[dice(0,TAUNT.length-1)],e=Math.min(dice(1,3),ui.me-1);
- q.push(t[0]==='「'?n.name+t:`${n.name}は ${t}`,[e>0?`きみは ${e}の ダメージを うけた！`:'きみは なんとか もちこたえた！',()=>{ui.me-=e;hit(btEl,'ouch')}]);say(q,menu)}
+ q.push(t[0]==='「'?n.name+t:`${n.name}は ${t}`,[e>0?`${HERO_NAME}は ${e}の ダメージを うけた！`:`${HERO_NAME}は なんとか もちこたえた！`,()=>{ui.me-=e;hit(btEl,'ouch')}]);say(q,menu)}
 function hit(el,k){el.classList.remove(k);void el.offsetWidth;el.classList.add(k)}
 function say(q,then){ui.mode='msg';ui.q=q;ui.then=then;next()}
 function next(){const it=ui.q.shift();if(it===undefined){const f=ui.then;ui.then=null;if(f)f();return}const[t,fx]=Array.isArray(it)?it:[it];if(fx)fx();show(t)}

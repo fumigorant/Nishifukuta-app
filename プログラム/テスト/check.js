@@ -71,7 +71,7 @@ fs.writeFileSync(tmp,s);
    else{if(t%2!==st.sel%2)await p.keyboard.press(t%2>st.sel%2?'ArrowRight':'ArrowLeft');if(t>>1!==st.sel>>1)await p.keyboard.press(t>>1>st.sel>>1?'ArrowDown':'ArrowUp');await p.keyboard.press('z')}
    await p.waitForTimeout(30)}
   const won=await p.evaluate(id=>__t.beaten.has(id)&&!__t.ui,T.id);
-  const only=[...used].every(u=>plan.includes(u));bres.push(`${T.cls} ${T.name}: 「${label}」だけで ${turns}回目に ${won&&only?'たおした':'たおせない（NG）'}（${how}・きみのHP 最低 ${minMe}${only?'':'・ほかのコマンドを使った '+[...used]}）`)}
+  const only=[...used].every(u=>plan.includes(u));bres.push(`${T.cls} ${T.name}: 「${label}」だけで ${turns}回目に ${won&&only?'たおした':'たおせない（NG）'}（${how}・主人公のHP 最低 ${minMe}${only?'':'・ほかのコマンドを使った '+[...used]}）`)}
  {const T=TL[plans.length],st0=await meet(T);await p.keyboard.press('ArrowRight');for(let j=0;j<3&&await state();j++){await p.keyboard.press('z');await p.waitForTimeout(50)}
   const ok=st0&&st0.k==='talk'&&await p.evaluate(id=>!__t.ui&&!__t.beaten.has(id),T.id);bres.push(`${T.name}に「やめる」: ${ok?'戦わずに終わる OK':'NG'}`)}
  {const n=await p.evaluate(()=>__t.beaten.size);const L=await p.evaluate(()=>{const L=__t.LMS.find(L=>__t.LMT[L.t].enter);const t=__t.LMT[L.t].enter.tiles[0];return[L.x0+t[0],L.y0+t[1]+1]});
