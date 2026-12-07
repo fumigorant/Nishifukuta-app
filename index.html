@@ -85,7 +85,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
           <button id="bA" aria-label="拡大・縮小"><b>A</b>ズーム</button>
         </div>
       </div>
-      <p class="help">十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。</p>
+      <p class="help">十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は、校舎の入口から中に入れます。</p>
     </div>
   </section>
   <aside class="side">
@@ -157,7 +157,7 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
 /* 目じるしの建物: 場所は OpenStreetMap のデータ（© OpenStreetMap contributors）から。形と大きさはゲーム用 */
 const LM=16;
 const LMT={
- school:{name:'小学校',w:24,h:20,door:[11,12],in:'校庭',ov:'#efe6cf',ovw:'#e3cf9e',icon:[96,0,112],walk:(x,y)=>(y>=7&&y<=18&&x>=1&&x<=22&&!(x===1&&y%3===0))||(y===19&&(x===11||x===12))},
+ school:{name:'小学校',w:24,h:20,door:[11,12],in:'校庭',ov:'#efe6cf',ovw:'#e3cf9e',icon:[96,0,112],enter:{tiles:[[8,6],[9,6]],room:'school1',at:[[24,19],[25,19]]},walk:(x,y)=>(y>=7&&y<=18&&x>=1&&x<=22&&!(x===1&&y%3===0))||(y===19&&(x===11||x===12))||(y===6&&(x===8||x===9))},
  kinder:{name:'幼稚園',w:12,h:9,door:[5,6],in:'園庭',ov:'#f08a6a',ovw:'#ead9a6',icon:[48,0,96],walk:(x,y)=>(y>=4&&y<=7&&x>=1&&x<=10&&!(x<=2&&y<=6))||(y===8&&(x===5||x===6))},
  conbini:{name:'コンビニ',w:8,h:6,door:[3,4],in:'駐車場',ov:'#f08a24',ovw:'#cbc6ba',icon:[24,0,64],noLabel:true,walk:(x,y)=>y>=4},
  temple:{name:'お寺',w:12,h:10,door:[5,6],in:'境内',ov:'#646a72',ovw:'#d9cfb7',icon:[32,0,128],top:[72,128,48,16],over:g=>{R(g,'#3b3f45',72,132,48,10);R(g,'#646a72',73,133,46,8);R(g,'#3b3f45',76,130,40,3)},
@@ -396,6 +396,114 @@ DRAW.hoiku=DRAW.kinder;
 const lmTop=t=>{const k=t+':top';if(!lmCache[k]){const T=LMT[t],c=C(T.w*16,T.h*16);T.over(c.getContext('2d'));lmCache[k]=c}return lmCache[k]};
 const lmImg=t=>{if(!lmCache[t]){const T=LMT[t],c=C(T.w*16,T.h*16);DRAW[t](c.getContext('2d'),T.w*16,T.h*16);lmCache[t]=c}return lmCache[t]};
 
+/* 建物の中: 入口から入ると、その建物の中のマップに切り替わる（いまは西福田小学校の1階・2階）
+   地図は1文字が1マス。間取りはゲーム用で、本物ではない（ユーザーが「適当でいい」と言った）
+   歩ける: . 板の床  , 廊下の床  _ トイレの床  m すのこ  D 戸口  S 上り階段  s 下り階段  E 出口
+   壁: # 壁  w 窓  B 黒板  n 教室の札
+   物（歩けない）: d 机といす  T 教卓  L げた箱  O 事務机  K 本だな  b c ベッド（頭・足）  P 植木  M ピアノ  a テーブル  u トイレの個室  W 手洗い場  k 段ボール */
+const ROOM_WALL='#wBn',ROOM_WALK='.,_mDSsE';
+const FLOOR_OF={d:'.',T:'.',O:'.',K:'.',a:'.',M:'.',P:'.',b:',',c:',',k:',',L:',',W:',',u:'_'};
+const ROOMS={
+ school1:{name:'1階',full:'西福田小学校 1階',lm:'school',
+  map:[
+   '####wwBBBBBww#wwBBBBBww#wwBBBBBww#wwBBBBBww#',
+   '####.........#.........#.........#.........#',
+   '####...TTT...#...TTT...#...TTT...#...TTT...#',
+   '####.........#.........#.........#.........#',
+   '####.d.d.d.d.#.d.d.d.d.#.d.d.d.d.#.d.d.d.d.#',
+   '####.........#.........#.........#.........#',
+   '####.d.d.d.d.#.d.d.d.d.#.d.d.d.d.#.d.d.d.d.#',
+   '####.........#.........#.........#.........#',
+   '#####D##n##D###D##n##D###D##n##D###D##n##D##',
+   '#SS,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#',
+   '#SS,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#',
+   '#SS,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,WW,,,,,,#',
+   '##D######D#####D####,,,,,,,,,,###D######D###',
+   '#...KKKKK..#,,,,,,K#,,,,,,,,,,#______#.....#',
+   '#..........#b,,,,,K#,LL,,,,LL,#______#K...K#',
+   '#.OOO.OOO..#c,,,,,,#,LL,,,,LL,#______#.....#',
+   '#.OOO.OOO..#,,,,,,,#,LL,,,,LL,#______#..O..#',
+   '#..........#b,,,,O,#,LL,,,,LL,#______#.....#',
+   '#..........#c,,,,,,#,,,,,,,,,,#______#.aa..#',
+   '#P........P#,,,,,,P#,,,mmmm,,,#uuuuuu#....P#',
+   '########################EE##################'],
+  zones:[['階段',1,9,2,11],['1年1組',4,1,12,7],['1年2組',14,1,22,7],['2年1組',24,1,32,7],['2年2組',34,1,42,7],['廊下',1,8,42,11],
+   ['職員室',1,12,10,19],['保健室',12,12,18,19],['昇降口',20,12,29,20],['トイレ',31,12,36,19],['校長室',38,12,42,19]],
+  warps:{S:{to:'school2',x:3,y:10,dir:2},E:{out:true}}},
+ school2:{name:'2階',full:'西福田小学校 2階',lm:'school',
+  map:[
+   '####wwBBBBBww#wwBBBBBww#wwBBBBBww#wwBBBBBww#',
+   '####.........#.........#.........#.........#',
+   '####...TTT...#...TTT...#...TTT...#...TTT...#',
+   '####.........#.........#.........#.........#',
+   '####.d.d.d.d.#.d.d.d.d.#.d.d.d.d.#.d.d.d.d.#',
+   '####.........#.........#.........#.........#',
+   '####.d.d.d.d.#.d.d.d.d.#.d.d.d.d.#.d.d.d.d.#',
+   '####.........#.........#.........#.........#',
+   '#####D##n##D###D##n##D###D##n##D###D##n##D##',
+   '#ss,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#',
+   '#ss,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#',
+   '#ss,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,WW,,,,,,#',
+   '###D#######D#####D########D######D######D###',
+   '#....KKKKK....#..............#_______#,,,,,#',
+   '#K............#.MM...........#_______#k,,,k#',
+   '#K.aaa..aaa...#..............#_______#,,,,,#',
+   '#K.aaa..aaa...#...d.d.d.d.d..#_______#kk,,,#',
+   '#K............#..............#_______#,,,,,#',
+   '#.............#...d.d.d.d.d..#_______#,,,kk#',
+   '#KKKKK..KKKKKK#k............k#uuuuuuu#k,,,k#',
+   '############################################'],
+  zones:[['階段',1,9,2,11],['3年1組',4,1,12,7],['4年1組',14,1,22,7],['5年1組',24,1,32,7],['6年1組',34,1,42,7],['廊下',1,8,42,11],
+   ['図書室',1,12,13,19],['音楽室',15,12,28,19],['トイレ',30,12,36,19],['倉庫',38,12,42,19]],
+  warps:{s:{to:'school1',x:3,y:10,dir:2}}}};
+for(const R0 of Object.values(ROOMS)){const M=R0.map;R0.H=M.length;R0.W=M[0].length;
+ R0.at=(x,y)=>x<0||y<0||x>=R0.W||y>=R0.H?' ':M[y][x];R0.walk=(x,y)=>ROOM_WALK.includes(R0.at(x,y));
+ R0.zone=(x,y)=>{const z=R0.zones.find(([n,a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d);return z?z[0]:''};
+ const isW=c=>ROOM_WALL.includes(c),flo=c=>c!==' '&&!isW(c);
+ R0.keys=[];for(let y=0;y<R0.H;y++)for(let x=0;x<R0.W;x++){const ch=M[y][x],nb=NB.map(([dx,dy])=>R0.at(x+dx,y+dy));let m=0;
+  if(isW(ch)){if(flo(nb[2]))m=16|(ch==='B'?nb.reduce((a,c,k)=>c!=='B'?a|1<<k:a,0):0);else m=nb.reduce((a,c,k)=>flo(c)?a|1<<k:a,0)}
+  else if(ch==='S'||ch==='s')m=(isW(nb[0])?1:0)|(isW(nb[2])?4:0);
+  else m=nb.reduce((a,c,k)=>c!==ch?a|1<<k:a,0);
+  R0.keys.push(ch+m+':'+((x*7+y*3)&7))}}
+function rFloor(g,f,v){
+ if(f===','){R(g,'#d3dbd2',0,0,16,16);R(g,'#dfe6de',0,0,16,1);R(g,'#c2cbc1',0,15,16,1);R(g,'#c2cbc1',15,0,1,16)}
+ else if(f==='_'){R(g,'#e6eef2',0,0,16,16);for(let k=0;k<16;k+=4){R(g,'#cbd7de',k,0,1,16);R(g,'#cbd7de',0,k,16,1)}}
+ else if(f==='m'){R(g,'#b98b57',0,0,16,16);for(let k=1;k<16;k+=3)R(g,'#8f6a40',0,k,16,1)}
+ else{R(g,'#c9a06b',0,0,16,16);R(g,'#d4ad79',0,0,16,1);for(let k=3;k<16;k+=4)R(g,'#b48a58',0,k,16,1);for(let r=0;r<4;r++)R(g,'#b48a58',(v*5+r*7)&15,r*4,1,3)}}
+function rWall(g,ch,m){
+ if(!(m&16)){R(g,'#4a4139',0,0,16,16);R(g,'#574d44',1,1,14,14);if(m&1)R(g,'#6e6359',0,0,16,1);if(m&8)R(g,'#6e6359',0,0,1,16);if(m&2)R(g,'#3a322b',15,0,1,16);if(m&4)R(g,'#3a322b',0,15,16,1);return}
+ R(g,'#4a4139',0,0,16,3);R(g,'#efe5cf',0,3,16,9);R(g,'#ddd1b6',0,10,16,2);R(g,'#8b6b4a',0,12,16,4);R(g,'#a5835e',0,12,16,1);
+ if(ch==='w'){R(g,'#7b8a96',2,4,12,7);R(g,'#a9d8f2',3,5,10,5);R(g,'#e3f4fc',3,5,4,2);R(g,'#7b8a96',8,5,1,5)}
+ else if(ch==='B'){R(g,'#7a5233',0,3,16,9);R(g,'#2f5a45',0,4,16,7);if(m&8)R(g,'#7a5233',0,3,2,9);if(m&2)R(g,'#7a5233',14,3,2,9);R(g,'#e9e6dc',0,11,16,1);R(g,'#f4f2ea',4+(m&3),6,4,1);R(g,'#f4f2ea',8,8,3,1)}
+ else if(ch==='n'){R(g,'#3b3f45',2,4,12,6);R(g,'#fbfaf6',3,5,10,4);R(g,'#5b6168',4,6,7,1);R(g,'#5b6168',4,7,4,1)}}
+const slab=(g,m,d,b,h,y0,y1)=>{const a=m&8?1:0,c=m&2?15:16,t=m&1?y0:0,u=m&4?y1:16;R(g,d,a,t,c-a,u-t);R(g,b,a+(m&8?1:0),t+(m&1?1:0),c-a-(m&8?1:0)-(m&2?1:0),u-t-(m&1?1:0)-(m&4?1:0));R(g,h,a+(m&8?1:0),t+(m&1?1:0),c-a-(m&8?1:0)-(m&2?1:0),1);if(m&4)R(g,'rgba(0,0,0,.16)',a,u,c-a,2)};
+const FUR={
+ d(g){R(g,'rgba(0,0,0,.15)',3,9,11,2);R(g,'#6b4a2f',2,2,12,7);R(g,'#e9cf9a',3,3,10,5);R(g,'#f6e3bd',3,3,10,1);R(g,'#5b6168',4,10,8,3);R(g,'#8a6a4a',5,10,6,2);R(g,'#4a3a2a',4,13,8,2)},
+ T(g,m){slab(g,m,'#5a3b24','#a8753f','#c08a4f',3,13);if(!(m&8)&&!(m&2)){R(g,'#fbfaf6',4,6,6,4);R(g,'#c8392b',11,7,3,1)}else if(m&8){R(g,'#3f6ea8',6,6,5,4)}},
+ L(g,m,v){R(g,'#3b3f45',0,0,16,15);R(g,'#9aabb8',1,1,14,13);for(let r=0;r<3;r++)for(let k=0;k<2;k++){const x=2+k*7,y=2+r*4;R(g,'#6c7d8a',x,y,5,3);if((v+r+k)%3===0)R(g,'#fbfaf6',x+1,y+1,3,2);else if((v+r*2+k)%5===0)R(g,'#e5484d',x+1,y+1,3,2)}R(g,'rgba(0,0,0,.18)',0,15,16,1)},
+ O(g){R(g,'rgba(0,0,0,.15)',1,14,15,2);R(g,'#5b6168',0,5,16,9);R(g,'#c7ccd0',1,6,14,7);R(g,'#2a2d33',4,1,8,6);R(g,'#6fb3e0',5,2,6,4);R(g,'#2a2d33',7,7,2,1);R(g,'#fbfaf6',2,9,4,3);R(g,'#3b3f45',9,10,5,2)},
+ K(g,m,v){R(g,'#3b2a1c',0,0,16,15);R(g,'#7a5233',1,1,14,13);const r=rnd(v*31+7),CS=['#c8392b','#3f6ea8','#f4d35e','#4c8f4f','#e8879f','#fbfaf6'];for(let s=0;s<3;s++){const y=2+s*4;R(g,'#5a3b24',1,y+3,14,1);for(let x=2;x<14;x+=2)R(g,CS[Math.floor(r()*6)],x,y,2,3)}R(g,'rgba(0,0,0,.18)',0,15,16,1)},
+ b(g){R(g,'#8a9097',1,1,14,15);R(g,'#fbfaf6',2,2,12,14);R(g,'#e3eef6',3,3,10,4);R(g,'#cfdde8',3,6,10,1);R(g,'#9fc7e6',2,11,12,5)},
+ c(g){R(g,'#8a9097',1,0,14,14);R(g,'#9fc7e6',2,0,12,12);R(g,'#86b5da',2,6,12,1);R(g,'#fbfaf6',2,12,12,1);R(g,'rgba(0,0,0,.15)',1,14,15,2)},
+ P(g){R(g,'rgba(0,0,0,.18)',4,14,9,2);R(g,'#8a4a2a',5,10,7,5);R(g,'#b5653a',5,10,7,2);R(g,'#2f6b3a',3,2,11,9);R(g,'#4c8f4f',4,1,5,5);R(g,'#5bb85b',9,4,4,4);R(g,'#2f6b3a',7,6,2,4)},
+ M(g,m){R(g,'rgba(0,0,0,.2)',0,13,16,2);R(g,'#16181b',0,1,16,12);R(g,'#2f3338',0,1,16,3);R(g,'#fbfaf6',0,9,16,3);for(let x=1;x<16;x+=3)R(g,'#16181b',x,9,2,2);if(m&8)R(g,'#000',0,1,1,12);if(m&2)R(g,'#000',15,1,1,12)},
+ a(g,m,v){slab(g,m,'#8a6a4a','#d9b77d','#e8cc98',2,13);if(v===3)R(g,'#3f6ea8',5,5,5,4);if(v===6)R(g,'#fbfaf6',8,7,4,3)},
+ u(g){R(g,'#9fb3c2',0,0,16,16);R(g,'#c9d9e6',1,0,14,15);R(g,'#7fb2d9',3,2,10,12);R(g,'#5f93bd',3,2,10,1);R(g,'#3b3f45',10,8,2,2);R(g,'rgba(0,0,0,.15)',0,15,16,1)},
+ W(g){R(g,'#8d949a',0,0,16,11);R(g,'#d6dadd',0,0,16,10);R(g,'#fbfaf6',3,2,10,6);R(g,'#c9d3da',4,3,8,4);R(g,'#8d949a',7,0,2,3);R(g,'rgba(0,0,0,.15)',0,11,16,2)},
+ k(g){R(g,'rgba(0,0,0,.18)',1,13,15,3);R(g,'#8a6a3a',1,4,14,10);R(g,'#c9a46a',2,5,12,8);R(g,'#b08a52',2,8,12,1);R(g,'#8a6a3a',3,0,9,5);R(g,'#d8b67e',4,1,7,3);R(g,'#b08a52',7,1,1,3)}};
+function roomPaint(key){const c=C(16,16),g=c.getContext('2d'),ch=key[0],m=parseInt(key.slice(1)),v=+key.split(':')[1];
+ if(ch===' '){R(g,'#0d0f12',0,0,16,16);return c}
+ if(ROOM_WALL.includes(ch)){rWall(g,ch,m);return c}
+ rFloor(g,'.,_m'.includes(ch)?ch:'DESs'.includes(ch)?',':FLOOR_OF[ch]||'.',v);
+ if(ch==='D'){R(g,'#8d949a',0,6,16,1);R(g,'#8d949a',0,9,16,1);R(g,'#4a4139',0,0,2,16);R(g,'#4a4139',14,0,2,16)}
+ else if(ch==='S'||ch==='s'){const up=ch==='S';R(g,up?'#cfc8ba':'#a9a294',0,0,16,16);for(let x=0;x<16;x+=4){R(g,up?'#e6e0d4':'#bdb6a8',x,0,1,16);R(g,up?'#9e968a':'#7d766b',x+3,0,1,16)}
+  R(g,up?'rgba(255,255,255,.22)':'rgba(0,0,0,.2)',0,0,6,16);if(m&1){R(g,'#6b4a2f',0,0,16,2);R(g,'#9a6a45',0,0,16,1)}if(m&4)R(g,'#6b4a2f',0,14,16,2)}
+ else if(ch==='E'){R(g,'#3b3f45',0,0,16,16);R(g,'#bfe6f6',1,1,14,15);R(g,'#e6f6fc',2,2,4,6);R(g,'#3b3f45',m&2?1:14,5,1,7);R(g,'#4fb06a',4,0,8,1)}
+ else if(FUR[ch])FUR[ch](g,m,v);
+ return c}
+const rcache=new Map();
+const roomTile=key=>{let c=rcache.get(key);if(!c){c=roomPaint(key);rcache.set(key,c)}return c};
+
 /* 主人公 */
 function hero(dir,fr){const c=C(16,16),g=c.getContext('2d');const O='#f08a24',OD='#c4600e',S='#f6c8a0',HA='#4a3226',P='#34518f';
  const side=dir===1||dir===2,p=[];
@@ -428,26 +536,48 @@ document.querySelectorAll('#lg canvas:not([data-lm])').forEach(cv=>{const g=cv.g
 
 /* 状態 */
 const P={x:0,y:0,dir:0,fx:0,fy:0,t:1,step:0},view=document.getElementById('view'),vg=view.getContext('2d');vg.imageSmoothingEnabled=false;
-let zoom=0,dash=false;const keys=new Set(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let zoom=0,dash=false,room=null,WP=null,fadeAt=-1e9;const keys=new Set(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nearestWalk=(x,y)=>{for(const road of[true,false])for(let r=0;r<60;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const i=at(x+dx,y+dy);if(walk(i)&&(!road||K[i]!==PARK))return i}return -1};
-const save=()=>{try{localStorage.setItem('nf-west-pos4',JSON.stringify({x:P.x,y:P.y,dir:P.dir,zoom}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('nf-west-pos4',JSON.stringify({x:P.x,y:P.y,dir:P.dir,zoom,room,wx:WP&&WP.x,wy:WP&&WP.y}))}catch(e){}};
+const canWalk=(x,y)=>room?ROOMS[room].walk(x,y):walk(at(x,y));
 const areaEl=document.getElementById('area'),posEl=document.getElementById('pos');
 const nearName=(x,y)=>NAMES.reduce((a,b)=>Math.hypot(b.x-x,b.y-y)<Math.hypot(a.x-x,a.y-y)?b:a);
-function hud(){const i=at(P.x,P.y),k=K[i],nm=nearName(P.x,P.y);
+function hud(){if(room){const Rm=ROOMS[room],z=Rm.zone(P.x,P.y);areaEl.textContent=Rm.full+(z?'・'+z:'');posEl.textContent=`${Rm.name} ${P.x},${P.y}`;return}
+ const i=at(P.x,P.y),k=K[i],nm=nearName(P.x,P.y);
  const mj=mi[i]>=100?MAJ[mi[i]-100]:null,on=k===CROSS?'横断歩道・':wet(i)?'橋の上・':k===SIDE?'歩道・':k===PARK?'公園・':'';
  let near=null;if(LMI[i]<0)for(const[dx,dy]of NB){const j=at(P.x+dx,P.y+dy);if(j>=0&&LMI[j]>=0){near=LMS[LMI[j]];break}}
- areaEl.textContent=LMI[i]>=0?LMS[LMI[i]].n+'の'+LMT[LMS[LMI[i]].t].in:near?near.n+'の前':mj&&k!==ROAD?on+mj[4]:on+nm.n+(Math.hypot(nm.x-P.x,nm.y-P.y)>24?'の近く':'');posEl.textContent=`${P.x},${P.y}`}
-function warpIdx(i){if(i<0)return;P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;hud();save();drawOv();view.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+ const inL=LMI[i]>=0?LMS[LMI[i]]:null,ent=inL&&LMT[inL.t].enter&&LMT[inL.t].enter.tiles.some(([ex,ey])=>ex===P.x-inL.x0&&ey+1===P.y-inL.y0);
+ areaEl.textContent=ent?inL.n+'の入口':LMI[i]>=0?LMS[LMI[i]].n+'の'+LMT[LMS[LMI[i]].t].in:near?near.n+'の前':mj&&k!==ROAD?on+mj[4]:on+nm.n+(Math.hypot(nm.x-P.x,nm.y-P.y)>24?'の近く':'');posEl.textContent=`${P.x},${P.y}`}
+function warpIdx(i){if(i<0)return;room=null;P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;hud();save();drawOv();view.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
 
 /* 動き */
 const DIRV=[[0,1],[-1,0],[1,0],[0,-1]];
 const held=()=>{let d=-1;for(const k of keys)d=k;return d};
-function tryStep(){const d=held();if(d<0)return;P.dir=d;const nx=P.x+DIRV[d][0],ny=P.y+DIRV[d][1];if(walk(at(nx,ny))){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.step^=1}}
+function tryStep(){const d=held();if(d<0)return;P.dir=d;const nx=P.x+DIRV[d][0],ny=P.y+DIRV[d][1];if(canWalk(nx,ny)){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.step^=1}}
 let last=0;
 function frame(ts){const dt=Math.min(64,ts-(last||ts));last=ts;
- if(P.t<1){P.t=Math.min(1,P.t+dt/(dash?75:150));if(P.t>=1){hud();drawOv();save();tryStep()}}else tryStep();
- render(ts);requestAnimationFrame(frame)}
-function render(ts){const z=zoom?8:16,cols=320/z,rows=256/z,f=reduce?0:Math.floor(ts/650)%2;
+ if(P.t<1){P.t=Math.min(1,P.t+dt/(dash?75:150));if(P.t>=1){if(!checkWarp()){hud();drawOv();save()}tryStep()}}else tryStep();
+ render(ts);fade(ts);requestAnimationFrame(frame)}
+/* マップの切り替え: 建物の入口・階段・出口に乗ったら、行き先のマップへ（切り替わったら、キーをはなすまで止まる） */
+function goTo(r,x,y,dir,wp){keys.clear();room=r;if(wp)WP=wp;P.x=P.fx=x;P.y=P.fy=y;P.t=1;P.dir=dir;fadeAt=performance.now();hud();drawOv();save()}
+function checkWarp(){
+ if(room){const Rm=ROOMS[room],ch=Rm.at(P.x,P.y),w=Rm.warps[ch];if(!w)return false;
+  if(w.to){goTo(w.to,w.x,w.y,w.dir);return true}
+  const L=LMS.find(L=>L.t===Rm.lm);if(!L)return false;const tl=LMT[L.t].enter.tiles;
+  let k=0;for(let x=P.x-1;Rm.at(x,P.y)===ch;x--)k++;const t=tl[Math.min(k,tl.length-1)];
+  goTo(null,L.x0+t[0],L.y0+t[1]+1,0);return true}
+ const i=at(P.x,P.y);if(LMI[i]<0)return false;const L=LMS[LMI[i]],T=LMT[L.t];if(!T.enter)return false;
+ const k=T.enter.tiles.findIndex(([ex,ey])=>ex===P.x-L.x0&&ey===P.y-L.y0);if(k<0)return false;
+ const a=T.enter.at[k];goTo(T.enter.room,a[0],a[1],3,{x:P.x,y:P.y+1});return true}
+function fade(ts){const e=(ts-fadeAt)/320;if(e<1&&e>=0&&!reduce){vg.fillStyle=`rgba(13,15,18,${(1-e).toFixed(3)})`;vg.fillRect(0,0,320,256)}}
+function renderRoom(ts){const Rm=ROOMS[room],z=zoom?8:16;
+ const px=(P.fx+(P.x-P.fx)*P.t)*z,py=(P.fy+(P.y-P.fy)*P.t)*z,RW=Rm.W*z,RH=Rm.H*z;
+ const cx=RW<=320?-Math.round((320-RW)/2):Math.max(0,Math.min(RW-320,px+z/2-160)),cy=RH<=256?-Math.round((256-RH)/2):Math.max(0,Math.min(RH-256,py+z/2-128));
+ vg.fillStyle='#0d0f12';vg.fillRect(0,0,320,256);
+ const x0=Math.max(0,Math.floor(cx/z)),y0=Math.max(0,Math.floor(cy/z)),x1=Math.min(Rm.W-1,Math.floor((cx+320)/z)),y1=Math.min(Rm.H-1,Math.floor((cy+256)/z));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)vg.drawImage(roomTile(Rm.keys[y*Rm.W+x]),Math.round(x*z-cx),Math.round(y*z-cy),z,z);
+ const fr=P.t<1&&P.t<.5?1+P.step:0;vg.drawImage(HERO[P.dir][fr],Math.round(px-cx),Math.round(py-cy)-(zoom?1:2),z,z)}
+function render(ts){if(room){renderRoom(ts);return}const z=zoom?8:16,cols=320/z,rows=256/z,f=reduce?0:Math.floor(ts/650)%2;
  const px=(P.fx+(P.x-P.fx)*P.t)*z,py=(P.fy+(P.y-P.fy)*P.t)*z;
  const cx=Math.max(0,Math.min(W*z-320,px+z/2-160)),cy=Math.max(0,Math.min(H*z-256,py+z/2-128));
  const x0=Math.floor(cx/z),y0=Math.floor(cy/z);vg.fillStyle='#1d2024';vg.fillRect(0,0,320,256);
@@ -468,7 +598,7 @@ function toggleZoom(){zoom^=1;save();drawOv()}
 document.getElementById('bA').addEventListener('click',toggleZoom);
 
 const lmsEl=document.getElementById('lms');
-lmsEl.innerHTML=LMS.map((L,k)=>{const T=LMT[L.t],n=nearName(L.x0+(T.w>>1),L.y0+(T.h>>1));return`<li><span>${L.n}<br><small style="color:var(--dim)">${L.kd||T.name}・${n.n}のあたり</small></span><button data-k="${k}">見に行く</button></li>`}).join('');
+lmsEl.innerHTML=LMS.map((L,k)=>{const T=LMT[L.t],n=nearName(L.x0+(T.w>>1),L.y0+(T.h>>1));return`<li><span>${L.n}<br><small style="color:var(--dim)">${L.kd||T.name}・${n.n}のあたり${T.enter?'・中に入れる':''}</small></span><button data-k="${k}">見に行く</button></li>`}).join('');
 lmsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=LMS[+b.dataset.k],T=LMT[L.t];const up=T.front==='up';warpIdx(at(L.x0+T.door[0],up?L.y0-1:L.y0+T.h));P.dir=up?0:3});
 
 /* 全体地図 */
@@ -490,7 +620,7 @@ function drawOv(){const r=ovBox.getBoundingClientRect(),dpr=Math.min(2,devicePix
   const cand=[[cx,top-fl*.7],[cx,bot+fl*.7],[rgt+tw+2*dpr,(top+bot)/2],[lft-tw-2*dpr,(top+bot)/2],[cx,top-fl*1.9],[cx,bot+fl*1.9]];
   let best=cand[0];for(const[ax,ay]of cand){const lx=Math.min(w-tw,Math.max(tw,ax)),b=[lx-tw,ay-fl*.6,lx+tw,ay+fl*.6];if(ay-fl*.6<0||ay+fl*.6>h)continue;if(!used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1])){best=[lx,ay];break}}
   const lx=Math.min(w-tw,Math.max(tw,best[0]));label(L.n,lx,best[1]);used.push([lx-tw,best[1]-fl*.6,lx+tw,best[1]+fl*.6])}
- const x=(P.x+.5)*s,y=(P.y+.5)*s;og.strokeStyle='rgba(34,37,42,.6)';og.lineWidth=1.5*dpr;const vw=(zoom?40:20)*s,vh=(zoom?32:16)*s;og.strokeRect(x-vw/2,y-vh/2,vw,vh);
+ const Q=room&&WP?WP:P,x=(Q.x+.5)*s,y=(Q.y+.5)*s;og.strokeStyle='rgba(34,37,42,.6)';og.lineWidth=1.5*dpr;const vw=(zoom?40:20)*s,vh=(zoom?32:16)*s;og.strokeRect(x-vw/2,y-vh/2,vw,vh);
  og.fillStyle='#f08a24';og.strokeStyle='#22252a';og.lineWidth=2*dpr;og.beginPath();og.arc(x,y,6*dpr,0,7);og.fill();og.stroke()}
 const roOv=new ResizeObserver(drawOv);roOv.observe(ovBox);
 ov.addEventListener('click',e=>{const r=ov.getBoundingClientRect();warpIdx(nearestWalk(Math.floor((e.clientX-r.left)/r.width*W),Math.floor((e.clientY-r.top)/r.height*H)))});
@@ -498,9 +628,10 @@ document.fonts&&document.fonts.ready.then(drawOv);
 
 /* はじめる */
 function start(d){let s=d&&Number.isInteger(d.x)?d:null;if(!s){try{s=JSON.parse(localStorage.getItem('nf-west-pos4')||'null')}catch(e){}}
- const i=s&&walk(at(s.x,s.y))?at(s.x,s.y):nearestWalk(276,104);P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.dir=s&&s.dir>=0&&s.dir<4?s.dir:0;zoom=s&&s.zoom?1:0;
+ if(s&&s.room&&ROOMS[s.room]&&ROOMS[s.room].walk(s.x,s.y)&&Number.isInteger(s.wx)&&Number.isInteger(s.wy)){room=s.room;WP={x:s.wx,y:s.wy};P.x=P.fx=s.x;P.y=P.fy=s.y}
+ else{const i=s&&walk(at(s.x,s.y))?at(s.x,s.y):nearestWalk(276,104);P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W}P.dir=s&&s.dir>=0&&s.dir<4?s.dir:0;zoom=s&&s.zoom?1:0;
  hud();drawOv();requestAnimationFrame(frame)}
-window.claude?.hot?.snapshot?.(()=>({x:P.x,y:P.y,dir:P.dir,zoom}));
+window.claude?.hot?.snapshot?.(()=>({x:P.x,y:P.y,dir:P.dir,zoom,room,wx:WP&&WP.x,wy:WP&&WP.y}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
