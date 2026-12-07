@@ -23,7 +23,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:400;lett
 h1 small{font-size:16px;color:var(--dim);margin-left:10px;letter-spacing:0}
 h2{font-size:20px;font-weight:400;margin:0 0 10px}
 .con{background:linear-gradient(160deg,#ffa149,#f08a24 55%,#d76f17);border-radius:22px 22px 54px 22px;padding:16px 16px 22px;box-shadow:inset 0 2px 0 #ffc489,inset 0 -3px 0 #ad5610,0 18px 40px #0009}
-.scr{position:relative;aspect-ratio:5/4;border-radius:8px;overflow:hidden;background:#111;border:5px solid #24272d;box-shadow:0 0 0 2px #ffbf7a;user-select:none;-webkit-user-select:none}
+.scr{position:relative;container-type:inline-size;aspect-ratio:5/4;border-radius:8px;overflow:hidden;background:#111;border:5px solid #24272d;box-shadow:0 0 0 2px #ffbf7a;user-select:none;-webkit-user-select:none}
 #view{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 .hud{position:absolute;top:6px;z-index:2;background:#14171bd9;border:2px solid #f3efe6;border-radius:6px;padding:0 8px;font-size:14px;white-space:nowrap;color:#fff}
 #area{left:6px;max-width:calc(100% - 110px);overflow:hidden;text-overflow:ellipsis}
@@ -59,6 +59,40 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .list button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--acc);background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
 .list button:hover{background:#f08a2422}
 .note{color:var(--dim);font-size:14px;margin:10px 0 0;max-width:70ch}
+/* 会話・戦いの画面（画面の上にかさねる） */
+.ui{position:absolute;inset:0;z-index:3;font-size:clamp(12px,3.4cqw,17px);line-height:1.45;color:#fff}
+.ui[hidden],.ui [hidden]{display:none}
+.bt{position:absolute;inset:0;overflow:hidden;background:repeating-linear-gradient(90deg,#c08e57 0 9%,#b17f4a 9% 9.4%) 0 100%/100% 30% no-repeat,#ece4cf;animation:btin .35s steps(5)}
+.bt::before{content:'';position:absolute;left:9%;right:9%;top:6%;height:48%;background:#2c5a45;border:.35em solid #8a6038;border-bottom-width:.55em;border-radius:3px;box-shadow:0 2px 0 #5d3f22}
+.bt-cls{position:absolute;right:13%;top:43%;color:#e8efe9b8;font-size:.9em}
+.bt-st,.me{position:absolute;top:4%;background:#14171bf0;border:3px solid #f3efe6;border-radius:8px;padding:.15em .6em .35em}
+.bt-st{left:3%;width:47%}
+.me{right:3%;text-align:right}
+.bt-st b,.me b{font-weight:400;display:block;white-space:nowrap}
+.bt-st small,.me small{color:#cfd5db;font-size:.85em}
+.hp{display:block;height:.55em;background:#3a3f46;border-radius:3px;overflow:hidden;margin:.15em 0 0}
+.hp i{display:block;height:100%;width:100%;background:#5cc46a;transition:width .4s}
+.bt-face{position:absolute;left:50%;top:21%;height:41%;aspect-ratio:1;transform:translateX(-50%);image-rendering:pixelated}
+.bt-face.hit{animation:shake .32s steps(4)}
+.bt-face.gone{animation:gone .7s forwards}
+.bt.ouch{animation:ouch .35s}
+@keyframes btin{from{clip-path:inset(50% 0)}}
+@keyframes shake{25%{transform:translateX(calc(-50% - 7px))}75%{transform:translateX(calc(-50% + 7px))}}
+@keyframes gone{to{opacity:0;transform:translateX(-50%) translateY(14%)}}
+@keyframes ouch{30%{box-shadow:inset 0 0 0 999px #e5484d55}}
+.ui-box{position:absolute;left:3%;right:3%;bottom:3.5%;min-height:32%;background:#14171b;border:3px solid #f3efe6;border-radius:8px;box-shadow:0 0 0 2px #14171b;padding:.4em .8em;display:flex;flex-direction:column;gap:.3em}
+.ui-msg{margin:0;min-height:2.9em;position:relative;padding-right:1.2em}
+.ui-box.pick .ui-msg{min-height:0}
+.ui-box.talk{min-height:0}
+.nx{position:absolute;right:0;bottom:0;color:var(--acc);font-weight:400;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.ui-cmds{display:grid;grid-template-columns:1fr 1fr;gap:.1em .6em}
+.ui-cmds button{font:inherit;color:#fff;background:none;border:0;border-radius:4px;text-align:left;padding:.25em .2em .25em 1.2em;min-height:2.3em;cursor:pointer;position:relative;white-space:nowrap}
+.ui-cmds button.sel{color:#ffd29e}
+.ui-cmds button.sel::before{content:'▶';position:absolute;left:.15em;color:var(--acc);animation:blink 1s steps(2) infinite}
+.ui-cmds button:hover{background:#ffffff14}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.bt,.bt-face.hit,.bt.ouch,.nx,.ui-cmds button.sel::before{animation:none}.bt-face.gone{animation:none;opacity:0}.hp i{transition:none}}
 @media(max-width:600px){.con{padding:12px 12px 18px;border-radius:18px 18px 40px 18px}.dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.ab button{width:58px;height:58px}h1 small{display:block;margin:6px 0 0}}
 </style>
 </head>
@@ -71,6 +105,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
         <canvas id="view" width="320" height="256" aria-label="西福田のフィールド画面"></canvas>
         <div class="hud" id="area">西福田</div>
         <div class="hud" id="pos">0,0</div>
+        <div class="ui" id="ui" hidden>
+          <div class="bt" id="bt" hidden>
+            <span class="bt-cls" id="btCls"></span>
+            <canvas class="bt-face" id="btFace" width="32" height="32" aria-hidden="true"></canvas>
+            <div class="bt-st"><b id="btName"></b><span class="hp"><i id="btBar"></i></span><small id="btHp"></small></div>
+            <div class="me"><b>きみ</b><small id="meHp"></small></div>
+          </div>
+          <div class="ui-box" id="uiBox">
+            <p class="ui-msg"><span id="uiTxt" aria-hidden="true"></span><b class="nx" id="uiNx" aria-hidden="true">▼</b><span class="sr" id="uiSr" aria-live="polite"></span></p>
+            <div class="ui-cmds" id="uiCmds"></div>
+          </div>
+        </div>
       </div>
       <div class="ctl">
         <div class="dpad" aria-label="十字キー">
@@ -85,7 +131,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
           <button id="bA" aria-label="拡大・縮小"><b>A</b>ズーム</button>
         </div>
       </div>
-      <p class="help">十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は、校舎の入口から中に入れます。</p>
+      <p class="help">十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は、校舎の入口から中に入れます。教室の先生にぶつかると話しかけられ、「戦う」をえらぶと戦いになります（十字キーでえらんで A・Z・Enter で決める、B・X でもどる。画面をタップでも進みます）。</p>
     </div>
   </section>
   <aside class="side">
@@ -520,6 +566,59 @@ function hero(dir,fr){const c=C(16,16),g=c.getContext('2d');const O='#f08a24',OD
  return c}
 const HERO=[0,1,2,3].map(d=>[0,1,2].map(f=>hero(d,f)));
 
+/* 先生（敵）: 教室に1人ずつ。教卓の前を左右に歩く。ぶつかると話しかけられ、「戦う」をえらぶと戦いになる（シンボルエンカウント）
+   名前・せりふ・見た目は作りもの（本物の先生ではない）。HP は 10〜12（ユーザーの指示「HPは10くらいで適当に」）
+   [教室の名前, 先生の名前, HP, 話しかけたときのせりふ, 色（j 上着 h 髪 lg ズボン tie ネクタイ long 長い髪 gl めがね）] */
+const TEACHERS={
+ school1:[['1年1組','たなか先生',10,'こら！ 授業中ですよ！',{j:'#3f78b5',h:'#2b2018',lg:'#2c3446',tie:'#f4f1ea',long:1}],
+  ['1年2組','すずき先生',10,'廊下を 走ったのは だれですか？',{j:'#c4402f',h:'#1e1a17',lg:'#2a2f6b',tie:'#f4f1ea'}],
+  ['2年1組','さとう先生',10,'宿題、わすれてないよね？',{j:'#8a5a9e',h:'#6a4630',lg:'#3b3346',tie:'#f4f1ea',long:1,gl:'#2a1f1a'}],
+  ['2年2組','やまだ先生',10,'チャイムは とっくに 鳴りましたよ！',{j:'#59626e',h:'#a3a3a3',lg:'#3a3f46',tie:'#b8322f',gl:'#2a1f1a'}]],
+ school2:[['3年1組','いとう先生',11,'席に 着きなさい！',{j:'#2f7d6d',h:'#1e1a17',lg:'#2b3a36',tie:'#e8c547'}],
+  ['4年1組','わたなべ先生',11,'よそ見を しない！',{j:'#b5651d',h:'#1e1a17',lg:'#4a3a2c',tie:'#f4f1ea',long:1}],
+  ['5年1組','きむら先生',12,'テストを はじめます！',{j:'#22406a',h:'#2b2018',lg:'#1d2a3c',tie:'#3f9de0',gl:'#c9a227'}],
+  ['6年1組','こばやし先生',12,'卒業まで 気を ぬかない！',{j:'#a83c5a',h:'#3d2a20',lg:'#3a2630',tie:'#f4f1ea',long:1,gl:'#7a1f35'}]]};
+function teacher(dir,fr,p){const c=C(16,16),g=c.getContext('2d'),S='#f3c6a0',D='#2a1f1a',J=p.j,Hc=p.h,LG=p.lg,side=dir===1||dir===2,q=[];
+ if(side){q.push([LG,fr===1?5:fr===2?8:6,12,2,3],[LG,fr===1?9:fr===2?7:8,12,2,fr===1?2:3]);if(p.long)q.push([Hc,8,2,4,7]);
+  const ax=fr===1?6:fr===2?8:7;q.push([J,5,7,6,6],[S,4,2,7,5],[Hc,4,0,8,3],[Hc,9,2,3,p.long?5:3],[J,ax,8,2,4],[S,ax,12,2,1])}
+ else{q.push([LG,5,12,2,fr===1?2:3],[LG,9,12,2,fr===2?2:3]);if(p.long)q.push([Hc,3,2,10,dir===3?9:7]);
+  q.push([J,4,7,8,6],[J,3,8,1,4],[J,12,8,1,4],[S,3,12,1,1],[S,12,12,1,1]);
+  if(dir===3)q.push([Hc,4,0,8,7]);else q.push([S,4,2,8,5],[Hc,4,0,8,2],[Hc,3,1,1,p.long?2:4],[Hc,12,1,1,p.long?2:4],[Hc,4,2,2,1],[Hc,10,2,2,1])}
+ if(dir===2){g.translate(16,0);g.scale(-1,1)}
+ R(g,'rgba(0,0,0,.25)',3,14,10,2);
+ for(const[cl,x,y,w,h]of q)for(const[ox,oy]of NB)R(g,D,x+ox,y+oy,w,h);
+ for(const[cl,x,y,w,h]of q)R(g,cl,x,y,w,h);
+ if(side){R(g,shade(J,-.28),5,7,1,6);R(g,D,5,4,1,2);R(g,'#9a4a3a',4,6,1,1);if(p.gl){R(g,p.gl,4,3,3,3);R(g,S,5,4,1,1);R(g,D,5,4,1,1);R(g,p.gl,7,4,2,1)}}
+ else if(dir===0){R(g,'#f4f1ea',6,7,4,1);R(g,p.tie,7,8,2,3);
+  if(p.gl){R(g,p.gl,5,3,3,3);R(g,p.gl,8,3,3,3);R(g,S,6,4,1,1);R(g,S,9,4,1,1);R(g,D,6,4,1,1);R(g,D,9,4,1,1)}else{R(g,D,6,4,1,2);R(g,D,9,4,1,2)}
+  R(g,'#9a4a3a',7,6,2,1)}
+ else R(g,shade(Hc,-.2),5,5,6,1);
+ return c}
+function portrait(p){const c=C(32,32),g=c.getContext('2d'),S='#f3c6a0',D='#2a1f1a',H=p.h,q=[[p.j,3,24,26,8],[p.j,6,22,20,2]];
+ if(p.long)q.push([H,6,7,3,17],[H,23,7,3,17]);
+ q.push([S,13,18,6,5],[S,10,5,12,16],[S,9,7,14,11],[H,10,2,12,5],[H,8,4,16,4],[H,8,7,2,p.long?15:5],[H,22,7,2,p.long?15:5]);
+ if(!p.long)q.push([S,8,12,1,3],[S,23,12,1,3]);
+ for(const[cl,x,y,w,h]of q)for(const[ox,oy]of NB)R(g,D,x+ox,y+oy,w,h);
+ for(const[cl,x,y,w,h]of q)R(g,cl,x,y,w,h);
+ const I='#f4f1ea',JD=shade(p.j,-.28);R(g,I,13,22,6,2);R(g,I,14,24,4,2);R(g,I,15,26,2,2);R(g,p.tie===I?shade(p.j,.25):p.tie,15,23,2,8);R(g,JD,12,22,1,10);R(g,JD,19,22,1,10);
+ R(g,shade(H,.35),12,3,5,1);R(g,H,10,8,3,1);R(g,H,18,8,3,1);
+ R(g,D,11,10,4,1);R(g,D,17,10,4,1);R(g,D,14,11,1,1);R(g,D,17,11,1,1);
+ R(g,D,12,12,2,3);R(g,D,18,12,2,3);R(g,'#fff',12,12,1,1);R(g,'#fff',18,12,1,1);
+ if(p.gl)for(const x of[10,16]){R(g,p.gl,x,11,6,1);R(g,p.gl,x,15,6,1);R(g,p.gl,x,11,1,5);R(g,p.gl,x+5,11,1,5)}
+ if(p.gl){R(g,p.gl,9,12,1,1);R(g,p.gl,22,12,1,1)}
+ R(g,'#dba27e',15,16,2,1);R(g,'#8a3b2e',14,18,4,1);R(g,'#8a3b2e',13,19,1,1);R(g,'#8a3b2e',18,19,1,1);
+ return c}
+for(const R0 of Object.values(ROOMS))R0.npcs=(TEACHERS[Object.keys(ROOMS).find(k=>ROOMS[k]===R0)]||[]).map(([cls,name,hp,line,pal])=>{const z=R0.zones.find(z=>z[0]===cls),x=z[1]+4,y=z[2]+2;
+ return{id:R0.name+cls,cls,name,hp,line,pal,x,y,fx:x,fy:y,t:1,dir:0,step:0,a:z[1]+1,b:z[3]-1,next:0,img:[0,1,2,3].map(d=>[0,1,2].map(f=>teacher(d,f,pal)))}});
+const beaten=new Set();
+const npcAt=(x,y)=>room?ROOMS[room].npcs.find(n=>!beaten.has(n.id)&&(n.x===x&&n.y===y||n.t<1&&n.fx===x&&n.fy===y)):undefined;
+function npcTick(dt,ts){if(!room||ui)return;const Rm=ROOMS[room];for(const n of Rm.npcs){if(beaten.has(n.id))continue;
+ if(n.t<1){n.t=Math.min(1,n.t+dt/260);continue}
+ if(ts<n.next)continue;n.next=ts+900+Math.random()*1600;const r=Math.random();if(r<.25){n.dir=0;continue}
+ const d=r<.625?1:2,nx=n.x+(d===1?-1:1);n.dir=d;
+ if(nx<n.a||nx>n.b||!Rm.walk(nx,n.y)||nx===P.x&&n.y===P.y||P.t<1&&nx===P.fx&&n.y===P.fy)continue;
+ n.fx=n.x;n.fy=n.y;n.x=nx;n.t=0;n.step^=1}}
+
 /* つながりチェック */
 const comp=new Int32Array(N).fill(-1);let nComp=0,mainN=0;
 for(let s=0;s<N;s++){if(!(walk(s)||K[s]===TREE)||comp[s]>=0)continue;let st=[s],n=0;comp[s]=nComp;
@@ -539,7 +638,7 @@ const P={x:0,y:0,dir:0,fx:0,fy:0,t:1,step:0},view=document.getElementById('view'
 let zoom=0,dash=false,room=null,WP=null,fadeAt=-1e9;const keys=new Set(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nearestWalk=(x,y)=>{for(const road of[true,false])for(let r=0;r<60;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const i=at(x+dx,y+dy);if(walk(i)&&(!road||K[i]!==PARK))return i}return -1};
 const save=()=>{try{localStorage.setItem('nf-west-pos4',JSON.stringify({x:P.x,y:P.y,dir:P.dir,zoom,room,wx:WP&&WP.x,wy:WP&&WP.y}))}catch(e){}};
-const canWalk=(x,y)=>room?ROOMS[room].walk(x,y):walk(at(x,y));
+const canWalk=(x,y)=>room?ROOMS[room].walk(x,y)&&!npcAt(x,y):walk(at(x,y));
 const areaEl=document.getElementById('area'),posEl=document.getElementById('pos');
 const nearName=(x,y)=>NAMES.reduce((a,b)=>Math.hypot(b.x-x,b.y-y)<Math.hypot(a.x-x,a.y-y)?b:a);
 function hud(){if(room){const Rm=ROOMS[room],z=Rm.zone(P.x,P.y);areaEl.textContent=Rm.full+(z?'・'+z:'');posEl.textContent=`${Rm.name} ${P.x},${P.y}`;return}
@@ -548,18 +647,18 @@ function hud(){if(room){const Rm=ROOMS[room],z=Rm.zone(P.x,P.y);areaEl.textConte
  let near=null;if(LMI[i]<0)for(const[dx,dy]of NB){const j=at(P.x+dx,P.y+dy);if(j>=0&&LMI[j]>=0){near=LMS[LMI[j]];break}}
  const inL=LMI[i]>=0?LMS[LMI[i]]:null,ent=inL&&LMT[inL.t].enter&&LMT[inL.t].enter.tiles.some(([ex,ey])=>ex===P.x-inL.x0&&ey+1===P.y-inL.y0);
  areaEl.textContent=ent?inL.n+'の入口':LMI[i]>=0?LMS[LMI[i]].n+'の'+LMT[LMS[LMI[i]].t].in:near?near.n+'の前':mj&&k!==ROAD?on+mj[4]:on+nm.n+(Math.hypot(nm.x-P.x,nm.y-P.y)>24?'の近く':'');posEl.textContent=`${P.x},${P.y}`}
-function warpIdx(i){if(i<0)return;room=null;P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;hud();save();drawOv();view.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+function warpIdx(i){if(i<0)return;if(ui)uiClose();beaten.clear();room=null;P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;hud();save();drawOv();view.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
 
 /* 動き */
 const DIRV=[[0,1],[-1,0],[1,0],[0,-1]];
 const held=()=>{let d=-1;for(const k of keys)d=k;return d};
-function tryStep(){const d=held();if(d<0)return;P.dir=d;const nx=P.x+DIRV[d][0],ny=P.y+DIRV[d][1];if(canWalk(nx,ny)){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.step^=1}}
+function tryStep(){if(ui)return;const d=held();if(d<0)return;P.dir=d;const nx=P.x+DIRV[d][0],ny=P.y+DIRV[d][1];const n=npcAt(nx,ny);if(n){talk(n);return}if(canWalk(nx,ny)){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.step^=1}}
 let last=0;
 function frame(ts){const dt=Math.min(64,ts-(last||ts));last=ts;
  if(P.t<1){P.t=Math.min(1,P.t+dt/(dash?75:150));if(P.t>=1){if(!checkWarp()){hud();drawOv();save()}tryStep()}}else tryStep();
- render(ts);fade(ts);requestAnimationFrame(frame)}
+ npcTick(dt,ts);render(ts);fade(ts);requestAnimationFrame(frame)}
 /* マップの切り替え: 建物の入口・階段・出口に乗ったら、行き先のマップへ（切り替わったら、キーをはなすまで止まる） */
-function goTo(r,x,y,dir,wp){keys.clear();room=r;if(wp)WP=wp;P.x=P.fx=x;P.y=P.fy=y;P.t=1;P.dir=dir;fadeAt=performance.now();hud();drawOv();save()}
+function goTo(r,x,y,dir,wp){keys.clear();if(r===null)beaten.clear();room=r;if(wp)WP=wp;P.x=P.fx=x;P.y=P.fy=y;P.t=1;P.dir=dir;fadeAt=performance.now();hud();drawOv();save()}
 function checkWarp(){
  if(room){const Rm=ROOMS[room],ch=Rm.at(P.x,P.y),w=Rm.warps[ch];if(!w)return false;
   if(w.to){goTo(w.to,w.x,w.y,w.dir);return true}
@@ -576,7 +675,9 @@ function renderRoom(ts){const Rm=ROOMS[room],z=zoom?8:16;
  vg.fillStyle='#0d0f12';vg.fillRect(0,0,320,256);
  const x0=Math.max(0,Math.floor(cx/z)),y0=Math.max(0,Math.floor(cy/z)),x1=Math.min(Rm.W-1,Math.floor((cx+320)/z)),y1=Math.min(Rm.H-1,Math.floor((cy+256)/z));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)vg.drawImage(roomTile(Rm.keys[y*Rm.W+x]),Math.round(x*z-cx),Math.round(y*z-cy),z,z);
- const fr=P.t<1&&P.t<.5?1+P.step:0;vg.drawImage(HERO[P.dir][fr],Math.round(px-cx),Math.round(py-cy)-(zoom?1:2),z,z)}
+ const sp=[[py,px,HERO[P.dir][P.t<.5?1+P.step:0]]];
+ for(const n of Rm.npcs)if(!beaten.has(n.id))sp.push([(n.fy+(n.y-n.fy)*n.t)*z,(n.fx+(n.x-n.fx)*n.t)*z,n.img[n.dir][n.t<.5?1+n.step:0]]);
+ sp.sort((a,b)=>a[0]-b[0]);for(const[y,x,im]of sp)vg.drawImage(im,Math.round(x-cx),Math.round(y-cy)-(zoom?1:2),z,z)}
 function render(ts){if(room){renderRoom(ts);return}const z=zoom?8:16,cols=320/z,rows=256/z,f=reduce?0:Math.floor(ts/650)%2;
  const px=(P.fx+(P.x-P.fx)*P.t)*z,py=(P.fy+(P.y-P.fy)*P.t)*z;
  const cx=Math.max(0,Math.min(W*z-320,px+z/2-160)),cy=Math.max(0,Math.min(H*z-256,py+z/2-128));
@@ -588,14 +689,14 @@ function render(ts){if(room){renderRoom(ts);return}const z=zoom?8:16,cols=320/z,
 
 /* 入力 */
 const KM={ArrowDown:0,s:0,S:0,ArrowLeft:1,a:1,A:1,ArrowRight:2,d:2,D:2,ArrowUp:3,w:3,W:3};
-addEventListener('keydown',e=>{if(e.key in KM){keys.delete(KM[e.key]);keys.add(KM[e.key]);e.preventDefault();if(P.t>=1)tryStep()}else if(e.key==='Shift')dash=true;else if(e.key==='z'||e.key==='Z')toggleZoom()});
-addEventListener('keyup',e=>{if(e.key in KM)keys.delete(KM[e.key]);else if(e.key==='Shift')dash=false});
+addEventListener('keydown',e=>{if(ui){uiKey(e);return}if(e.key in KM){keys.delete(KM[e.key]);keys.add(KM[e.key]);e.preventDefault();if(P.t>=1)tryStep()}else if(e.key==='Shift')dash=true;else if(e.key==='z'||e.key==='Z')toggleZoom()});
+addEventListener('keyup',e=>{if(ui&&e.key===' ')e.preventDefault();if(e.key in KM)keys.delete(KM[e.key]);else if(e.key==='Shift')dash=false});
 addEventListener('blur',()=>{keys.clear();dash=false});
 const hold=(el,on,off)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('on');on()});const up=()=>{el.classList.remove('on');off()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,up));el.addEventListener('contextmenu',e=>e.preventDefault())};
-document.querySelectorAll('.dpad button').forEach(b=>{const d=+b.dataset.d;hold(b,()=>{keys.delete(d);keys.add(d)},()=>keys.delete(d))});
-hold(document.getElementById('bB'),()=>dash=true,()=>dash=false);
+document.querySelectorAll('.dpad button').forEach(b=>{const d=+b.dataset.d;hold(b,()=>{if(ui){uiMove(d);return}keys.delete(d);keys.add(d)},()=>keys.delete(d))});
+hold(document.getElementById('bB'),()=>{if(ui){uiBack();return}dash=true},()=>dash=false);
 function toggleZoom(){zoom^=1;save();drawOv()}
-document.getElementById('bA').addEventListener('click',toggleZoom);
+document.getElementById('bA').addEventListener('click',()=>ui?uiOk():toggleZoom());
 
 const lmsEl=document.getElementById('lms');
 lmsEl.innerHTML=LMS.map((L,k)=>{const T=LMT[L.t],n=nearName(L.x0+(T.w>>1),L.y0+(T.h>>1));return`<li><span>${L.n}<br><small style="color:var(--dim)">${L.kd||T.name}・${n.n}のあたり${T.enter?'・中に入れる':''}</small></span><button data-k="${k}">見に行く</button></li>`}).join('');
@@ -625,6 +726,58 @@ function drawOv(){const r=ovBox.getBoundingClientRect(),dpr=Math.min(2,devicePix
 const roOv=new ResizeObserver(drawOv);roOv.observe(ovBox);
 ov.addEventListener('click',e=>{const r=ov.getBoundingClientRect();warpIdx(nearestWalk(Math.floor((e.clientX-r.left)/r.width*W),Math.floor((e.clientY-r.top)/r.height*H)))});
 document.fonts&&document.fonts.ready.then(drawOv);
+
+/* 会話と戦い: 先生にぶつかる → 話しかけられる（戦う／やめる） → 戦い
+   コマンド: 先生の言うことを聞く・反抗する・逃げ出す・特殊スキル（叫ぶ・チャイムのまね・黒板をひっかく）
+   どのコマンドでも先生に 2〜6 のダメージが入るので、どれをえらんでも かならず たおせる（ユーザーの指示）
+   先生の こうげきで きみの HP は へるが、1 より下にはならない（負けない）。たおした先生は、校舎の外に出るまで教室からいなくなる */
+const uiEl=document.getElementById('ui'),btEl=document.getElementById('bt'),uiBox=document.getElementById('uiBox'),uiTxt=document.getElementById('uiTxt'),uiNx=document.getElementById('uiNx'),uiSr=document.getElementById('uiSr'),uiCmds=document.getElementById('uiCmds');
+const btFace=document.getElementById('btFace'),btName=document.getElementById('btName'),btBar=document.getElementById('btBar'),btHp=document.getElementById('btHp'),btCls=document.getElementById('btCls'),meHp=document.getElementById('meHp');
+let ui=null,typeT=0;
+const dice=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const CMDS=[['listen','先生の言うことを聞く'],['rebel','反抗する'],['run','逃げ出す'],['skill','特殊スキル']];
+const SKILLS=[['shout','叫ぶ'],['chime','チャイムのまね'],['board','黒板をひっかく'],['back','もどる']];
+const ACT={
+ listen:n=>[['きみは 先生の言うことを すなおに 聞いた。',`${n.name}は 感動して 泣きだした！`],dice(2,4)],
+ rebel:n=>[['きみは「いやです！」と 反抗した！',`${n.name}の 心が ゆれた！`],dice(3,5)],
+ run:n=>[['きみは 教室から 逃げ出した！',`${n.name}は 追いかけてきて、すべって ころんだ！`],dice(2,4)],
+ shout:n=>[['きみは おなかの底から 叫んだ！「わーーーっ！！」',`${n.name}の 耳が キーンと なった！`],dice(4,6)],
+ chime:n=>[['きみは「キーンコーンカーンコーン」と チャイムの まねをした！',`${n.name}は 授業が 終わったと かんちがいした！`],dice(3,6)],
+ board:n=>[['きみは 黒板を ツメで ひっかいた！ キキーーッ！',`${n.name}は 耳を ふさいだ！`],dice(4,5)]};
+const TAUNT=['「廊下に 立ってなさい！」','「宿題を 2倍にします！」','チョークを 投げてきた！','「先生の目を 見なさい！」','黒板を バンッと たたいた！','「静かに しなさい！」'];
+function talk(n){keys.clear();dash=false;n.dir=[3,2,1,0][P.dir];ui={k:'talk',n,mode:'pick',opts:[['fight','戦う'],['no','やめる']],sel:0};show(`${n.cls}の ${n.name}「${n.line}」`)}
+function battle(n){ui={k:'battle',n,hp:n.hp,max:n.hp,me:20,meMax:20,mode:'msg',sel:0,last:0};
+ const g=btFace.getContext('2d');g.clearRect(0,0,32,32);g.drawImage(portrait(n.pal),0,0);btFace.classList.remove('hit','gone');btCls.textContent=n.cls;
+ say([`${n.name}との 戦いが はじまった！`],menu)}
+function menu(){ui.mode='pick';ui.opts=CMDS;ui.sel=ui.last;show('どうする？')}
+function skillMenu(){ui.mode='pick';ui.opts=SKILLS;ui.sel=0;show('どの 特殊スキルを つかう？')}
+function pick(id){const n=ui.n;
+ if(id==='no'){uiClose();return}if(id==='fight'){battle(n);return}if(id==='skill'){ui.last=3;skillMenu();return}if(id==='back'){menu();return}
+ const c=CMDS.findIndex(c=>c[0]===id);if(c>=0)ui.last=c;
+ const[ls,d]=ACT[id](n),q=[...ls,[`${n.name}に ${d}の ダメージ！`,()=>{ui.hp=Math.max(0,ui.hp-d);hit(btFace,'hit')}]];
+ if(ui.hp-d<=0){q.push([`${n.name}を たおした！`,()=>hit(btFace,'gone')],`${n.name}「……今日は 自習に します」`,`${n.name}は 職員室に 帰っていった。`);say(q,()=>{beaten.add(n.id);uiClose();fadeAt=performance.now()});return}
+ const t=TAUNT[dice(0,TAUNT.length-1)],e=Math.min(dice(1,3),ui.me-1);
+ q.push(t[0]==='「'?n.name+t:`${n.name}は ${t}`,[e>0?`きみは ${e}の ダメージを うけた！`:'きみは なんとか もちこたえた！',()=>{ui.me-=e;hit(btEl,'ouch')}]);say(q,menu)}
+function hit(el,k){el.classList.remove(k);void el.offsetWidth;el.classList.add(k)}
+function say(q,then){ui.mode='msg';ui.q=q;ui.then=then;next()}
+function next(){const it=ui.q.shift();if(it===undefined){const f=ui.then;ui.then=null;if(f)f();return}const[t,fx]=Array.isArray(it)?it:[it];if(fx)fx();show(t)}
+function show(t){clearInterval(typeT);ui.text=t;ui.shown=reduce?t.length:0;if(ui.shown<t.length)typeT=setInterval(()=>{if(!ui||ui.shown>=ui.text.length){clearInterval(typeT);return}ui.shown++;uiDraw()},28);uiDraw()}
+function uiOk(){if(!ui)return;if(ui.mode==='pick'){pick(ui.opts[ui.sel][0]);return}if(ui.shown<ui.text.length){ui.shown=ui.text.length;clearInterval(typeT);uiDraw();return}next()}
+function uiBack(){if(!ui)return;if(ui.mode==='msg'){uiOk();return}if(ui.k==='talk')uiClose();else if(ui.opts===SKILLS)menu()}
+function uiMove(d){if(!ui||ui.mode!=='pick')return;const n=ui.opts.length,s=ui.sel;ui.sel=d===1&&s%2?s-1:d===2&&s%2===0&&s+1<n?s+1:d===3&&s>=2?s-2:d===0&&s+2<n?s+2:s;uiDraw()}
+function uiKey(e){const k=e.key;let f=null;
+ if(k in KM)f=()=>uiMove(KM[k]);else if(k==='z'||k==='Z'||k==='Enter'||k===' ')f=uiOk;else if(k==='x'||k==='X'||k==='Escape'||k==='Shift')f=uiBack;
+ if(f){e.preventDefault();if(!e.repeat)f()}}
+const bAEl=document.getElementById('bA'),bBEl=document.getElementById('bB');
+function setAB(on){if(bAEl.dataset.ui===String(on))return;bAEl.dataset.ui=on;bAEl.innerHTML=on?'<b>A</b>決める':'<b>A</b>ズーム';bAEl.setAttribute('aria-label',on?'決める':'拡大・縮小');bBEl.innerHTML=on?'<b>B</b>もどる':'<b>B</b>走る';bBEl.setAttribute('aria-label',on?'もどる':'ダッシュ（押しているあいだ）')}
+function uiClose(){clearInterval(typeT);ui=null;uiEl.hidden=true;btEl.hidden=true;keys.clear();dash=false;setAB(false)}
+function uiDraw(){if(!ui){uiEl.hidden=true;return}const b=ui.k==='battle',pk=ui.mode==='pick',typing=ui.shown<ui.text.length;
+ uiEl.hidden=false;btEl.hidden=!b;setAB(true);uiBox.classList.toggle('pick',pk);uiBox.classList.toggle('talk',!b);
+ uiTxt.textContent=ui.text.slice(0,ui.shown);if(uiSr.textContent!==ui.text)uiSr.textContent=ui.text;uiNx.hidden=pk||typing;uiCmds.hidden=!pk;
+ if(pk){const key=ui.opts[0][0]+ui.sel;if(uiCmds.dataset.k!==key){uiCmds.dataset.k=key;uiCmds.innerHTML=ui.opts.map(([id,l],i)=>`<button type="button" data-i="${i}"${i===ui.sel?' class="sel" aria-current="true"':''}>${l}</button>`).join('')}}else uiCmds.dataset.k='';
+ if(b){const r=ui.hp/ui.max;btName.textContent=ui.n.name;btBar.style.width=r*100+'%';btBar.style.background=r>.5?'#5cc46a':r>.25?'#f0b429':'#e5484d';btHp.textContent=`HP ${ui.hp} / ${ui.max}`;meHp.textContent=`HP ${ui.me} / ${ui.meMax}`}}
+uiCmds.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ui||ui.mode!=='pick')return;ui.sel=+b.dataset.i;pick(ui.opts[ui.sel][0])});
+uiEl.addEventListener('click',e=>{if(ui&&ui.mode==='msg'&&!e.target.closest('button'))uiOk()});
 
 /* はじめる */
 function start(d){let s=d&&Number.isInteger(d.x)?d:null;if(!s){try{s=JSON.parse(localStorage.getItem('nf-west-pos4')||'null')}catch(e){}}

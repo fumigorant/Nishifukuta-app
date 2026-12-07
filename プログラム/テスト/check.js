@@ -3,13 +3,14 @@
 //   node check.js ほかの.html
 // 点検すること: エラーが出ないか / 道がひとつながりか / 目じるしの位置（本物からのずれ）と、歩いて入れるか / 家が全部道に面しているか
 //              建物の中（歩ける所がつながっているか、入口・階段・出口で切り替わるか）
+//              先生との戦い（ぶつかると話しかけられるか、どのコマンドだけを使っても たおせるか、やめるで終われるか）
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const top=path.join(__dirname,'..','..');
 const html=process.argv[2]||['index.html','nishifukuda-map.html'].map(f=>path.join(top,f)).find(f=>fs.existsSync(f))||path.join(top,'index.html');
 const tmp=path.join(path.dirname(html),'_check_tmp.html');
 let s=fs.readFileSync(html,'utf8');
 if(!s.includes('/* はじめる */'))throw new Error('HTML の形がちがいます');
-s=s.replace('/* はじめる */','window.__t={LMS,LMT,N,W,H,at,NB,walk,P,K,LMI,X,isRoad,HOUSE,ROOMS,goTo,get room(){return room}};\n/* はじめる */');
+s=s.replace('/* はじめる */','window.__t={LMS,LMT,N,W,H,at,NB,walk,P,K,LMI,X,isRoad,HOUSE,ROOMS,goTo,beaten,get room(){return room},get ui(){return ui}};\n/* はじめる */');
 fs.writeFileSync(tmp,s);
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});
  const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
@@ -53,4 +54,28 @@ fs.writeFileSync(tmp,s);
   if(ex2){await p.evaluate(([r,x,y])=>__t.goTo(r,x,y,0),[R,ex2[0],ex2[1]]);await p.waitForTimeout(100);await step('ArrowDown');res.push(`${R} の出口 → ${await area()}`)}}
  console.log(res.join('\n'));
  console.log('エラー（建物の中を歩いたあと）:',errs.length?errs:'なし');
+ // 先生と戦う: 1人ずつ、決めたコマンドだけを使って たおせるか（キーで操作。反抗する はタップで操作）
+ const state=()=>p.evaluate(()=>{const u=__t.ui;return u&&{k:u.k,mode:u.mode,typing:u.shown<u.text.length,ids:u.mode==='pick'?u.opts.map(o=>o[0]):null,sel:u.sel,me:u.me}});
+ const TL=await p.evaluate(()=>Object.entries(__t.ROOMS).flatMap(([r,R])=>R.npcs.map((n,k)=>({r,k,id:n.id,cls:n.cls,name:n.name,hp:n.hp}))));
+ const meet=async T=>{await p.evaluate(({r,k})=>{const R=__t.ROOMS[r];for(const m of R.npcs)m.next=1e12;const n=R.npcs[k],z=R.zones.find(z=>z[0]===n.cls);n.x=n.fx=z[1]+4;n.t=1;__t.goTo(r,n.x,n.y+1,3,{x:0,y:0})},T);
+  await p.waitForTimeout(100);await p.keyboard.press('ArrowUp');await p.waitForTimeout(100);return state()};
+ const bres=[`先生 ${TL.length}人: `+TL.map(T=>`${T.cls} ${T.name}（HP ${T.hp}）`).join('、')];
+ const plans=[[['listen'],'先生の言うことを聞く','キー'],[['rebel'],'反抗する','タップ'],[['run'],'逃げ出す','キー'],[['skill','shout'],'特殊スキル→叫ぶ','キー'],[['skill','chime'],'特殊スキル→チャイムのまね','キー'],[['skill','board'],'特殊スキル→黒板をひっかく','キー']];
+ for(let i=0;i<plans.length;i++){const T=TL[i],[plan,label,how]=plans[i],tap=how==='タップ';
+  const st0=await meet(T);if(!st0||st0.k!=='talk'){bres.push(`${T.name}: ぶつかっても話しかけられない（NG）`);continue}
+  let turns=0,minMe=99,g=0;const used=new Set();
+  while(g++<300){const st=await state();if(!st)break;if(st.me!=null)minMe=Math.min(minMe,st.me);
+   if(st.mode==='msg'){if(tap)await p.click('#uiBox');else await p.keyboard.press('z');await p.waitForTimeout(30);continue}
+   const want=st.k==='talk'?'fight':st.ids.includes(plan[0])?plan[0]:plan[1],t=st.ids.indexOf(want);if(want===plan[plan.length-1])turns++;if(st.k==='battle')used.add(want);
+   if(tap)await p.click(`#uiCmds button[data-i="${t}"]`);
+   else{if(t%2!==st.sel%2)await p.keyboard.press(t%2>st.sel%2?'ArrowRight':'ArrowLeft');if(t>>1!==st.sel>>1)await p.keyboard.press(t>>1>st.sel>>1?'ArrowDown':'ArrowUp');await p.keyboard.press('z')}
+   await p.waitForTimeout(30)}
+  const won=await p.evaluate(id=>__t.beaten.has(id)&&!__t.ui,T.id);
+  const only=[...used].every(u=>plan.includes(u));bres.push(`${T.cls} ${T.name}: 「${label}」だけで ${turns}回目に ${won&&only?'たおした':'たおせない（NG）'}（${how}・きみのHP 最低 ${minMe}${only?'':'・ほかのコマンドを使った '+[...used]}）`)}
+ {const T=TL[plans.length],st0=await meet(T);await p.keyboard.press('ArrowRight');for(let j=0;j<3&&await state();j++){await p.keyboard.press('z');await p.waitForTimeout(50)}
+  const ok=st0&&st0.k==='talk'&&await p.evaluate(id=>!__t.ui&&!__t.beaten.has(id),T.id);bres.push(`${T.name}に「やめる」: ${ok?'戦わずに終わる OK':'NG'}`)}
+ {const n=await p.evaluate(()=>__t.beaten.size);const L=await p.evaluate(()=>{const L=__t.LMS.find(L=>__t.LMT[L.t].enter);const t=__t.LMT[L.t].enter.tiles[0];return[L.x0+t[0],L.y0+t[1]+1]});
+  await p.evaluate(([x,y])=>__t.goTo(null,x,y,0),L);const m=await p.evaluate(()=>__t.beaten.size);bres.push(`校舎の外に出ると先生がもどる: ${n}人 → ${m}人 ${m===0?'OK':'NG'}`)}
+ console.log(bres.join('\n'));
+ console.log('エラー（先生と戦ったあと）:',errs.length?errs:'なし');
  await b.close();fs.unlinkSync(tmp)})();
