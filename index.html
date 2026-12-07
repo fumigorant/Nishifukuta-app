@@ -75,6 +75,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .bt-st{left:3%;width:47%}
 .me{right:3%;text-align:right}
 .bt-st b,.me b{font-weight:400;display:block;white-space:nowrap}
+.bt-st b{white-space:normal;line-height:1.25}
+.bt-st b span{display:inline-block;white-space:nowrap;font-size:.75em;color:#cfd5db}
 .bt-st small,.me small{color:#cfd5db;font-size:.85em}
 .hp{display:block;height:.55em;background:#3a3f46;border-radius:3px;overflow:hidden;margin:.15em 0 0}
 .hp i{display:block;height:100%;width:100%;background:#5cc46a;transition:width .4s}
@@ -728,16 +730,41 @@ function portrait(p){const c=C(32,32),g=c.getContext('2d'),S='#f3c6a0',D='#2a1f1
  R(g,'#dba27e',15,16,2,1);R(g,'#8a3b2e',14,18,4,1);R(g,'#8a3b2e',13,19,1,1);R(g,'#8a3b2e',18,19,1,1);
  return c}
 /* 大きな家の人＝ラスボス（ユーザーの指示:「大きな家に入るとなんか人がいて、そいつ倒すとエンドロールにしてタイトル戻る」。コマンドは先生と同じ）
-   名前は「にむしゅん」（ユーザーが決めた）。見た目（pal）はまだ仮（「ワルイージの姿」と言われたが、ほかのゲームのキャラクターは使えないので相談中）
+   名前は「にむしゅん（ワルイージの姿）」（ユーザーが決めた名前。文字だけ。見た目はほかのゲームのキャラクターを使わない）
+   見た目は「背が異様に高くて目つきが悪い」（ユーザーの指示）: tallMan（16×30。ふつうの人の2倍の背）と tallFace（戦いの顔）。黒い髪・チャコールのコート・えんじ色のシャツ
    x,y: 立つ場所（1階のろうか、玄関の3マス先）。動かずに玄関のほうを向いている。たおすとエンドロール（rollStart） */
-const BOSSES={house1:[{cls:'大きな家',name:'にむしゅん',hp:15,x:10,y:9,line:'……よく 来たな。 待っていたぞ。',place:'家',bg:'home',
- pal:{j:'#2d2a3a',h:'#cfd3d8',lg:'#1d1f24',tie:'#c8392b',gl:'#14171b',sun:1},
- taunt:['「ここは わたしの 家だ！」','クッションを 投げてきた！','「くつを ぬぎなさい！」','テレビの リモコンを 投げてきた！'],
+function tallMan(dir,fr,p){const c=C(16,30),g=c.getContext('2d'),D='#14120f',S=p.s,side=dir===1||dir===2,q=[];
+ if(side){q.push([p.lg,fr===1?6:7,20,2,fr===2?7:8],[p.lg,fr===2?6:8,20,2,fr===1?7:8],[p.sh,fr===1?5:6,27,3,1],[p.sh,fr===2?7:8,27,3,1],[p.coat,6,11,4,10],[S,6,2,5,8],[p.h,5,0,7,4],[p.h,9,3,2,5],[p.coat,fr===1?6:fr===2?8:7,12,2,8],[S,fr===1?6:fr===2?8:7,20,2,1],[S,7,10,2,1])}
+ else{q.push([p.lg,6,20,2,fr===1?7:8],[p.lg,8,20,2,fr===2?7:8],[p.sh,5,27,3,1],[p.sh,8,27,3,1],[p.coat,5,11,6,10],[p.coat,4,12,1,8],[p.coat,11,12,1,8],[S,4,20,1,1],[S,11,20,1,1],[S,7,10,2,1],[S,5,2,6,8],[p.h,4,0,8,4]);
+  if(dir===3)q.push([p.h,4,0,8,10]);else q.push([p.h,4,4,1,3],[p.h,11,4,1,3])}
+ if(dir===2){g.translate(16,0);g.scale(-1,1)}
+ R(g,'rgba(0,0,0,.25)',3,27,10,3);
+ for(const[cl,x,y,w,h]of q)for(const[ox,oy]of NB)R(g,D,x+ox,y+oy,w,h);
+ for(const[cl,x,y,w,h]of q)R(g,cl,x,y,w,h);
+ R(g,p.h,5,1,1,1);R(g,p.h,8,0,1,1);R(g,p.h,10,1,1,1);
+ if(side){R(g,D,8,5,1,1);R(g,D,7,6,1,1);R(g,D,7,7,1,1);R(g,'#7a2e26',7,9,2,1);R(g,p.in,7,11,1,3)}
+ else if(dir===0){R(g,p.h,5,4,2,1);R(g,p.h,9,4,1,1);R(g,D,6,5,1,1);R(g,D,7,6,1,1);R(g,D,9,5,1,1);R(g,D,8,6,1,1);R(g,D,6,7,1,1);R(g,D,9,7,1,1);R(g,shade(S,-.15),6,8,1,1);R(g,shade(S,-.15),9,8,1,1);R(g,'#7a2e26',7,9,2,1);
+  R(g,p.in,7,11,2,4);R(g,shade(p.coat,.18),6,11,1,4);R(g,shade(p.coat,.18),9,11,1,4)}
+ else R(g,shade(p.coat,-.25),7,12,2,8);
+ return c}
+function tallFace(p){const c=C(32,32),g=c.getContext('2d'),D='#14120f',S=p.s,H=p.h,q=[[p.coat,3,25,26,7],[S,14,21,4,5],[S,10,5,12,17],[S,11,22,10,1],[H,9,1,14,7],[H,8,4,2,7],[H,22,4,2,7],[H,11,0,3,2],[H,17,0,3,2]];
+ for(const[cl,x,y,w,h]of q)for(const[ox,oy]of NB)R(g,D,x+ox,y+oy,w,h);
+ for(const[cl,x,y,w,h]of q)R(g,cl,x,y,w,h);
+ R(g,p.in,13,25,6,7);R(g,shade(p.coat,.2),11,25,2,7);R(g,shade(p.coat,.2),19,25,2,7);R(g,D,15,26,2,1);
+ R(g,H,10,8,3,2);R(g,H,15,8,2,1);R(g,H,19,8,3,2);R(g,shade(H,.3),12,2,4,1);
+ R(g,D,11,11,4,1);R(g,D,13,12,3,1);R(g,D,17,11,4,1);R(g,D,16,12,3,1);
+ R(g,D,12,13,3,1);R(g,D,17,13,3,1);R(g,'#f4f1ea',13,13,1,1);R(g,'#f4f1ea',18,13,1,1);
+ R(g,shade(S,-.15),12,14,3,1);R(g,shade(S,-.15),17,14,3,1);R(g,shade(S,-.2),16,14,1,4);R(g,shade(S,-.12),11,17,1,4);R(g,shade(S,-.12),20,17,1,4);
+ R(g,'#6a2a22',13,19,5,1);R(g,'#6a2a22',18,18,1,1);
+ return c}
+const BOSSES={house1:[{cls:'大きな家',name:'にむしゅん（ワルイージの姿）',hp:15,x:10,y:9,line:'……よく 来たな。 待っていたぞ。',place:'家',bg:'home',tall:1,
+ pal:{coat:'#2b2f36',in:'#7a1f2b',lg:'#1b1d22',h:'#16181c',s:'#e6c3a5',sh:'#0c0d10'},
+ taunt:['「ここは わたしの 家だ！」','クッションを 投げてきた！','「くつを ぬぎなさい！」','テレビの リモコンを 投げてきた！','上から じろっと にらんできた！'],
  win:n=>[`${n.name}「……まいった。 きみの 勝ちだ。」`,`${n.name}は すうっと 消えていった……。`]}]};
 const teacherWin=n=>[`${n.name}「……今日は 自習に します」`,`${n.name}は 職員室に 帰っていった。`];
 for(const[id,R0]of Object.entries(ROOMS))R0.npcs=[...(TEACHERS[id]||[]).map(([cls,name,hp,line,pal])=>{const z=R0.zones.find(z=>z[0]===cls),x=z[1]+4,y=z[2]+2;
  return{id:R0.name+cls,cls,name,hp,line,pal,x,y,fx:x,fy:y,t:1,dir:0,step:0,a:z[1]+1,b:z[3]-1,next:0,win:teacherWin,img:[0,1,2,3].map(d=>[0,1,2].map(f=>teacher(d,f,pal)))}}),
- ...(BOSSES[id]||[]).map(B=>({...B,id:id+B.name,boss:true,still:true,fx:B.x,fy:B.y,t:1,dir:0,step:0,a:B.x,b:B.x,next:0,img:[0,1,2,3].map(d=>[0,1,2].map(f=>teacher(d,f,B.pal)))}))];
+ ...(BOSSES[id]||[]).map(B=>({...B,id:id+B.name,boss:true,still:true,fx:B.x,fy:B.y,t:1,dir:0,step:0,a:B.x,b:B.x,next:0,img:[0,1,2,3].map(d=>[0,1,2].map(f=>(B.tall?tallMan:teacher)(d,f,B.pal)))}))];
 const beaten=new Set();
 const npcAt=(x,y)=>room?ROOMS[room].npcs.find(n=>!beaten.has(n.id)&&(n.x===x&&n.y===y||n.t<1&&n.fx===x&&n.fy===y)):undefined;
 function npcTick(dt,ts){if(!room||ui||roll)return;const Rm=ROOMS[room];for(const n of Rm.npcs){if(beaten.has(n.id))continue;
@@ -805,7 +832,7 @@ function renderRoom(ts){const Rm=ROOMS[room],z=zoom?8:16;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)vg.drawImage(roomTile(Rm.keys[y*Rm.W+x]),Math.round(x*z-cx),Math.round(y*z-cy),z,z);
  const sp=[[py,px,HERO[P.dir][P.t<.5?1+P.step:0]]];
  for(const n of Rm.npcs)if(!beaten.has(n.id))sp.push([(n.fy+(n.y-n.fy)*n.t)*z,(n.fx+(n.x-n.fx)*n.t)*z,n.img[n.dir][n.t<.5?1+n.step:0]]);
- sp.sort((a,b)=>a[0]-b[0]);for(const[y,x,im]of sp)vg.drawImage(im,Math.round(x-cx),Math.round(y-cy)-(zoom?1:2),z,z)}
+ sp.sort((a,b)=>a[0]-b[0]);for(const[y,x,im]of sp){const hh=z*im.height/16;vg.drawImage(im,Math.round(x-cx),Math.round(y-cy)-(zoom?1:2)-(hh-z),z,hh)}}
 function render(ts){if(room){renderRoom(ts);return}const z=zoom?8:16,cols=320/z,rows=256/z,f=reduce?0:Math.floor(ts/650)%2;
  const px=(P.fx+(P.x-P.fx)*P.t)*z,py=(P.fy+(P.y-P.fy)*P.t)*z;
  const cx=Math.max(0,Math.min(W*z-320,px+z/2-160)),cy=Math.max(0,Math.min(H*z-256,py+z/2-128));
@@ -856,7 +883,7 @@ ov.addEventListener('click',e=>{const r=ov.getBoundingClientRect();warpIdx(neare
 document.fonts&&document.fonts.ready.then(drawOv);
 
 /* 会話と戦い: 先生にぶつかる → 話しかけられる（戦う／やめる） → 戦い
-   大きな家の ラスボス にむしゅん（BOSSES。見た目は仮）も同じ戦い・同じコマンド。せりふ（taunt・win）と背景（bg:'home'）だけちがう。たおすとエンドロール（rollStart）
+   大きな家の ラスボス にむしゅん（BOSSES。背の高い人）も同じ戦い・同じコマンド。せりふ（taunt・win）と背景（bg:'home'）だけちがう。たおすとエンドロール（rollStart）
    コマンド: 先生の言うことを聞く・反抗する・逃げ出す・特殊スキル（叫ぶ・チャイムのまね・黒板をひっかく）
    どのコマンドでも先生に 2〜6 のダメージが入るので、どれをえらんでも かならず たおせる（ユーザーの指示）
    主人公の名前は HERO_NAME（いまは「れいや」。ユーザーが「一旦」と決めた名前）
@@ -878,7 +905,7 @@ const ACT={
 const TAUNT=['「廊下に 立ってなさい！」','「宿題を 2倍にします！」','チョークを 投げてきた！','「先生の目を 見なさい！」','黒板を バンッと たたいた！','「静かに しなさい！」'];
 function talk(n){keys.clear();dash=false;n.dir=[3,2,1,0][P.dir];ui={k:'talk',n,mode:'pick',opts:[['fight','戦う'],['no','やめる']],sel:0};show(`${n.cls}の ${n.name}「${n.line}」`)}
 function battle(n){ui={k:'battle',n,hp:n.hp,max:n.hp,me:20,meMax:20,mode:'msg',sel:0,last:0};
- const g=btFace.getContext('2d');g.clearRect(0,0,32,32);g.drawImage(portrait(n.pal),0,0);btFace.classList.remove('hit','gone');btCls.textContent=n.cls;btEl.classList.toggle('home',n.bg==='home');
+ const g=btFace.getContext('2d');g.clearRect(0,0,32,32);g.drawImage((n.tall?tallFace:portrait)(n.pal),0,0);btFace.classList.remove('hit','gone');btCls.textContent=n.cls;btEl.classList.toggle('home',n.bg==='home');
  say([`${n.name}との 戦いが はじまった！`],menu)}
 function menu(){ui.mode='pick';ui.opts=CMDS;ui.sel=ui.last;show('どうする？')}
 function skillMenu(){ui.mode='pick';ui.opts=SKILLS;ui.sel=0;show('どの 特殊スキルを つかう？')}
@@ -902,11 +929,12 @@ function uiKey(e){const k=e.key;let f=null;
 const bAEl=document.getElementById('bA'),bBEl=document.getElementById('bB');
 function setAB(on){if(bAEl.dataset.ui===String(on))return;bAEl.dataset.ui=on;bAEl.innerHTML=on?'<b>A</b>決める':'<b>A</b>ズーム';bAEl.setAttribute('aria-label',on?'決める':'拡大・縮小');bBEl.innerHTML=on?'<b>B</b>もどる':'<b>B</b>走る';bBEl.setAttribute('aria-label',on?'もどる':'ダッシュ（押しているあいだ）')}
 function uiClose(){clearInterval(typeT);ui=null;uiEl.hidden=true;btEl.hidden=true;keys.clear();dash=false;setAB(false)}
+function nameTo(el,nm){if(el.dataset.n===nm)return;el.dataset.n=nm;const m=/^(.+?)(（.+）)$/.exec(nm);el.textContent=m?m[1]:nm;if(m){const sp=document.createElement('span');sp.textContent=m[2];el.append(sp)}}
 function uiDraw(){if(!ui){uiEl.hidden=true;return}const b=ui.k==='battle',pk=ui.mode==='pick',typing=ui.shown<ui.text.length;
  uiEl.hidden=false;btEl.hidden=!b;setAB(true);uiBox.classList.toggle('pick',pk);uiBox.classList.toggle('talk',!b);
  uiTxt.textContent=ui.text.slice(0,ui.shown);if(uiSr.textContent!==ui.text)uiSr.textContent=ui.text;uiNx.hidden=pk||typing;uiCmds.hidden=!pk;
  if(pk){const key=ui.opts[0][0]+ui.sel;if(uiCmds.dataset.k!==key){uiCmds.dataset.k=key;uiCmds.innerHTML=ui.opts.map(([id,l],i)=>`<button type="button" data-i="${i}"${i===ui.sel?' class="sel" aria-current="true"':''}>${l}</button>`).join('')}}else uiCmds.dataset.k='';
- if(b){const r=ui.hp/ui.max;btName.textContent=ui.n.name;btBar.style.width=r*100+'%';btBar.style.background=r>.5?'#5cc46a':r>.25?'#f0b429':'#e5484d';btHp.textContent=`HP ${ui.hp} / ${ui.max}`;meHp.textContent=`HP ${ui.me} / ${ui.meMax}`}}
+ if(b){const r=ui.hp/ui.max;nameTo(btName,ui.n.name);btBar.style.width=r*100+'%';btBar.style.background=r>.5?'#5cc46a':r>.25?'#f0b429':'#e5484d';btHp.textContent=`HP ${ui.hp} / ${ui.max}`;meHp.textContent=`HP ${ui.me} / ${ui.meMax}`}}
 uiCmds.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ui||ui.mode!=='pick')return;ui.sel=+b.dataset.i;pick(ui.opts[ui.sel][0])});
 uiEl.addEventListener('click',e=>{if(ui&&ui.mode==='msg'&&!e.target.closest('button'))uiOk()});
 
