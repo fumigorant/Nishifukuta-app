@@ -1,0 +1,271 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-05T09:17:21Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 661974009,
+  "lat": 35.1137759,
+  "lon": 136.8056304,
+  "tags": {
+    "highway": "traffic_signals",
+    "name": "西福田",
+    "traffic_signals:direction": "both"
+  }
+},
+{
+  "type": "node",
+  "id": 661974010,
+  "lat": 35.1185672,
+  "lon": 136.8059819,
+  "tags": {
+    "highway": "traffic_signals",
+    "name": "西福田五",
+    "traffic_signals:direction": "both"
+  }
+},
+{
+  "type": "node",
+  "id": 1423951070,
+  "lat": 35.1129380,
+  "lon": 136.8120440,
+  "tags": {
+    "addr:block_number": "1846",
+    "addr:city": "名古屋市",
+    "addr:neighbourhood": "春田野1丁目",
+    "addr:postcode": "455-0873",
+    "addr:province": "愛知県",
+    "addr:suburb": "港区",
+    "amenity": "post_office",
+    "atm": "yes",
+    "fax": "+81 52-302-7297",
+    "level": "0",
+    "name": "名古屋福田郵便局",
+    "name:en": "Nagoya Fukuta Post Office",
+    "name:es": "Oficina de Correos de Nagoya Fukuta",
+    "name:ja": "名古屋福田郵便局",
+    "name:ja-Hira": "なごや ふくた ゆうびんきょく",
+    "name:pt": "Correio de Nagoya Fukuta",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "opening_hours": "Mo-Fr 09:00-17:00",
+    "operator": "日本郵便",
+    "operator:en": "Japan Post",
+    "operator:ja": "日本郵便",
+    "operator:short": "郵便局",
+    "operator:short:en": "JP",
+    "operator:short:ja": "郵便局",
+    "operator:wikidata": "Q11509260",
+    "phone": "+81 52-302-2244",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 2154318662,
+  "lat": 35.1200162,
+  "lon": 136.8097075,
+  "tags": {
+    "name": "西福田一丁目",
+    "name:en": "Nishi-Fukuta 1-chome",
+    "name:id": "Nishi-Fukuta 1-chome",
+    "name:ja": "西福田一丁目",
+    "name:ja-Hira": "にしふくた1ちょうめ",
+    "place": "neighbourhood",
+    "source": "GSI/KIBAN Block http://wiki.osm.org/wiki/GSI_KIBAN"
+  }
+},
+{
+  "type": "node",
+  "id": 2154318666,
+  "lat": 35.1128503,
+  "lon": 136.8075423,
+  "tags": {
+    "name": "西福田三丁目",
+    "name:en": "Nishi-Fukuta 3-chome",
+    "name:id": "Nishi-Fukuta 3-chome",
+    "name:ja": "西福田三丁目",
+    "name:ja-Hira": "にしふくた3ちょうめ",
+    "place": "neighbourhood",
+    "source": "GSI/KIBAN Block http://wiki.osm.org/wiki/GSI_KIBAN"
+  }
+},
+{
+  "type": "node",
+  "id": 2154318669,
+  "lat": 35.1159293,
+  "lon": 136.8078421,
+  "tags": {
+    "name": "西福田二丁目",
+    "name:en": "Nishi-Fukuta 2-chome",
+    "name:id": "Nishi-Fukuta 2-chome",
+    "name:ja": "西福田二丁目",
+    "name:ja-Hira": "にしふくた2ちょうめ",
+    "place": "neighbourhood",
+    "source": "GSI/KIBAN Block http://wiki.osm.org/wiki/GSI_KIBAN"
+  }
+},
+{
+  "type": "node",
+  "id": 2154318670,
+  "lat": 35.1174278,
+  "lon": 136.8052106,
+  "tags": {
+    "name": "西福田五丁目",
+    "name:en": "Nishi-Fukuta 5-chome",
+    "name:id": "Nishi-Fukuta 5-chome",
+    "name:ja": "西福田五丁目",
+    "name:ja-Hira": "にしふくた5ちょうめ",
+    "place": "neighbourhood",
+    "source": "GSI/KIBAN Block http://wiki.osm.org/wiki/GSI_KIBAN"
+  }
+},
+{
+  "type": "node",
+  "id": 2154318671,
+  "lat": 35.1124961,
+  "lon": 136.8035452,
+  "tags": {
+    "name": "西福田四丁目",
+    "name:en": "Nishi-Fukuta 4-chome",
+    "name:id": "Nishi-Fukuta 4-chome",
+    "name:ja": "西福田四丁目",
+    "name:ja-Hira": "にしふくた4ちょうめ",
+    "place": "neighbourhood",
+    "source": "GSI/KIBAN Block http://wiki.osm.org/wiki/GSI_KIBAN"
+  }
+},
+{
+  "type": "node",
+  "id": 11634372675,
+  "lat": 35.1137676,
+  "lon": 136.8062315,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "local_ref": "1",
+    "name": "西福田",
+    "network": "名古屋市営バス",
+    "operator": "名古屋市交通局",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 11634372676,
+  "lat": 35.1138017,
+  "lon": 136.8050400,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "local_ref": "2",
+    "name": "西福田",
+    "network": "名古屋市営バス",
+    "operator": "名古屋市交通局",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 11640984229,
+  "lat": 35.1133067,
+  "lon": 136.8056859,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "local_ref": "3",
+    "name": "西福田",
+    "network": "名古屋市営バス",
+    "operator": "名古屋市交通局",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 11640984230,
+  "lat": 35.1142400,
+  "lon": 136.8055914,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "local_ref": "4",
+    "name": "西福田",
+    "network": "名古屋市営バス",
+    "operator": "名古屋市交通局",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "way",
+  "id": 276436268,
+  "center": {
+    "lat": 35.1154132,
+    "lon": 136.8037774
+  },
+  "tags": {
+    "addr:full": "愛知県名古屋市港区西福田5-1601",
+    "amenity": "school",
+    "name": "市立西福田小学校",
+    "name:en": "Nishifukuta Elementary School",
+    "name:ja": "西福田小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "operator": "名古屋市教育委員会",
+    "operator:en": "Nagoya City Board of Education",
+    "operator:ja": "名古屋市教育委員会",
+    "operator:wikidata": "Q11415003",
+    "phone": "+81 52-301-1121",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "http://www.nishifukuta-e.nagoya-c.ed.jp/"
+  }
+},
+{
+  "type": "way",
+  "id": 276436269,
+  "center": {
+    "lat": 35.1161769,
+    "lon": 136.8018626
+  },
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "西福田幼稚園",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年 国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "way",
+  "id": 1284332027,
+  "center": {
+    "lat": 35.1199164,
+    "lon": 136.8055361
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "西福田上中緑地"
+  }
+},
+{
+  "type": "way",
+  "id": 1451945847,
+  "center": {
+    "lat": 35.1172975,
+    "lon": 136.8032816
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "西福田揚水機場"
+  }
+}
+
+  ]
+}

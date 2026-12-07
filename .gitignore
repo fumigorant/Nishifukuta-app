@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# update_html.py が残す前の版
+*.bak
+
+# プログラムの途中でできるファイル（run_all.py でまた作れる）
+マップデータ/*
+!マップデータ/grid_final.json
+
+# 点検用
+node_modules/

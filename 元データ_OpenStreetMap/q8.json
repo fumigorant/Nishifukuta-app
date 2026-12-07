@@ -1,0 +1,312 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-28T02:16:18Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 1303553738,
+  "lat": 35.1250293,
+  "lon": 136.7929344,
+  "tags": {
+    "highway": "traffic_signals",
+    "name": "舟入一丁目"
+  }
+},
+{
+  "type": "node",
+  "id": 1423996685,
+  "lat": 35.1234111,
+  "lon": 136.7927318,
+  "tags": {
+    "amenity": "community_centre",
+    "name": "舟入児童館",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年 国土交通省",
+    "phone": "+81 567 95 1011",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1423997341,
+  "lat": 35.1233637,
+  "lon": 136.7927363,
+  "tags": {
+    "amenity": "community_centre",
+    "name": "蟹江町老人福祉センター舟入分館",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 1423997347,
+  "lat": 35.1203890,
+  "lon": 136.7928737,
+  "tags": {
+    "addr:block_number": "3",
+    "addr:city": "蟹江町",
+    "addr:county": "海部郡",
+    "addr:full": "愛知県海部郡蟹江町舟入3-502",
+    "addr:housenumber": "502",
+    "addr:neighbourhood": "舟入",
+    "addr:postcode": "497-0048",
+    "addr:province": "愛知県",
+    "amenity": "post_office",
+    "fax": "+81 567-96-1971",
+    "name": "蟹江舟入郵便局",
+    "name:en": "Kanie Funai Post Office",
+    "name:es": "Oficina de Correos de Kanie Funai",
+    "name:ja": "蟹江舟入郵便局",
+    "name:ja-Hira": "かにえ ふないり ゆうびんきょく",
+    "name:pt": "Correio de Kanie Funai",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "opening_hours": "Mo-Fr 09:00-17:00",
+    "operator": "日本郵便",
+    "operator:en": "Japan Post",
+    "operator:ja": "日本郵便",
+    "operator:short": "郵便局",
+    "operator:short:en": "JP",
+    "operator:short:ja": "郵便局",
+    "operator:wikidata": "Q11509260",
+    "phone": "+81 567-95-2742",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+},
+{
+  "type": "node",
+  "id": 2154318251,
+  "lat": 35.1126596,
+  "lon": 136.8008471,
+  "tags": {
+    "name": "寺前町",
+    "name:en": "Teramaecho",
+    "name:id": "Teramaecho",
+    "name:ja": "寺前町",
+    "name:ja-Hira": "てらまえちょう",
+    "place": "quarter",
+    "source": "GSI/KIBAN Block http://wiki.osm.org/wiki/GSI_KIBAN"
+  }
+},
+{
+  "type": "node",
+  "id": 3215267926,
+  "lat": 35.1214679,
+  "lon": 136.7930636,
+  "tags": {
+    "name": "舟入",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 7014134962,
+  "lat": 35.1251224,
+  "lon": 136.7942788,
+  "tags": {
+    "highway": "traffic_signals",
+    "name": "舟入二丁目",
+    "traffic_signals:direction": "both"
+  }
+},
+{
+  "type": "node",
+  "id": 8754835000,
+  "lat": 35.1157611,
+  "lon": 136.7922249,
+  "tags": {
+    "name": "舟入四丁目",
+    "name:en": "Funairi 4-chome",
+    "name:id": "Funairi 4-chome",
+    "name:ja": "舟入四丁目",
+    "name:ja-Hira": "ふないり4ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 8754835001,
+  "lat": 35.1204360,
+  "lon": 136.7920970,
+  "tags": {
+    "name": "舟入三丁目",
+    "name:en": "Funairi 3-chome",
+    "name:id": "Funairi 3-chome",
+    "name:ja": "舟入三丁目",
+    "name:ja-Hira": "ふないり3ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 8754835002,
+  "lat": 35.1236925,
+  "lon": 136.7957403,
+  "tags": {
+    "name": "舟入二丁目",
+    "name:en": "Funairi 2-chome",
+    "name:id": "Funairi 2-chome",
+    "name:ja": "舟入二丁目",
+    "name:ja-Hira": "ふないり2ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 8754835003,
+  "lat": 35.1234469,
+  "lon": 136.7909450,
+  "tags": {
+    "name": "舟入一丁目",
+    "name:en": "Funairi 1-chome",
+    "name:id": "Funairi 1-chome",
+    "name:ja": "舟入一丁目",
+    "name:ja-Hira": "ふないり1ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 9009594850,
+  "lat": 35.1096610,
+  "lon": 136.7967620,
+  "tags": {
+    "name": "福前二丁目",
+    "name:en": "Fukumae 2-chome",
+    "name:id": "Fukumae 2-chome",
+    "name:ja": "福前二丁目",
+    "name:ja-Hira": "ふくまえ2ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 9009594852,
+  "lat": 35.1114630,
+  "lon": 136.7958500,
+  "tags": {
+    "name": "福前一丁目",
+    "name:en": "Fukumae 1-chome",
+    "name:id": "Fukumae 1-chome",
+    "name:ja": "福前一丁目",
+    "name:ja-Hira": "ふくまえ1ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 9009594853,
+  "lat": 35.1140590,
+  "lon": 136.7963440,
+  "tags": {
+    "name": "六軒家",
+    "name:en": "Rokkenya",
+    "name:id": "Rokkenya",
+    "name:ja": "六軒家",
+    "name:ja-Hira": "ろっけんや",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 9009594854,
+  "lat": 35.1162900,
+  "lon": 136.7941340,
+  "tags": {
+    "name": "畑中二丁目",
+    "name:en": "Hatanaka 2-chome",
+    "name:id": "Hatanaka 2-chome",
+    "name:ja": "畑中二丁目",
+    "name:ja-Hira": "はたなか2ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 9009594855,
+  "lat": 35.1162900,
+  "lon": 136.7970190,
+  "tags": {
+    "name": "協和二丁目",
+    "name:en": "Kyowa 2-chome",
+    "name:id": "Kyowa 2-chome",
+    "name:ja": "協和二丁目",
+    "name:ja-Hira": "きょうわ2ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 9009594856,
+  "lat": 35.1192400,
+  "lon": 136.7940590,
+  "tags": {
+    "name": "畑中一丁目",
+    "name:en": "Hatanaka 1-chome",
+    "name:id": "Hatanaka 1-chome",
+    "name:ja": "畑中一丁目",
+    "name:ja-Hira": "はたなか1ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 9009594857,
+  "lat": 35.1194970,
+  "lon": 136.7970620,
+  "tags": {
+    "name": "協和一丁目",
+    "name:en": "Kyowa 1-chome",
+    "name:id": "Kyowa 1-chome",
+    "name:ja": "協和一丁目",
+    "name:ja-Hira": "きょうわ1ちょうめ",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 315839947,
+  "center": {
+    "lat": 35.1222554,
+    "lon": 136.7909143
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "町立舟入小学校",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年 国土交通省",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html",
+    "website": "https://funairi-e.kanie-schoolnet.jp/"
+  }
+},
+{
+  "type": "way",
+  "id": 315875162,
+  "center": {
+    "lat": 35.1238921,
+    "lon": 136.7908393
+  },
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "舟入保育所",
+    "note": "National-Land Numerical Information (Public Facility) 2006, MLIT Japan",
+    "note:ja": "国土数値情報（公共施設データ）平成19年　国土交通省",
+    "phone": "+81 567 95 6033",
+    "source": "KSJ2",
+    "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-P02-v2_0.html"
+  }
+}
+
+  ]
+}
