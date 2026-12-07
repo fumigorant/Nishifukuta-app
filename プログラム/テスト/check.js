@@ -6,13 +6,14 @@
 //              先生との戦い（ぶつかると話しかけられるか、どのコマンドだけを使っても たおせるか、やめるで終われるか）
 //              音楽（曲の小節・パートの長さがそろっているか、音が大きすぎないか、「音を出す」で鳴って場所で曲が変わるか）
 //              タイトル画面（はじめに出るか、押す前は歩けないか、「ゲームを始める」・Enter・A で始まるか）
+//              大きな家の人（たおせるか、エンドロールが流れるか、「タイトルに戻る」でタイトル・はじめの場所にもどるか）
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const top=path.join(__dirname,'..','..');
 const html=process.argv[2]||['index.html','nishifukuda-map.html'].map(f=>path.join(top,f)).find(f=>fs.existsSync(f))||path.join(top,'index.html');
 const tmp=path.join(path.dirname(html),'_check_tmp.html');
 let s=fs.readFileSync(html,'utf8');
 if(!s.includes('/* はじめる */'))throw new Error('HTML の形がちがいます');
-s=s.replace('/* はじめる */','window.__t={LMS,LMT,N,W,H,at,NB,walk,P,K,LMI,X,isRoad,HOUSE,ROOMS,goTo,beaten,SONGS,BGM,notes,bgmNote,get room(){return room},get ui(){return ui},get title(){return title},titleShow};\n/* はじめる */');
+s=s.replace('/* はじめる */','window.__t={LMS,LMT,N,W,H,at,NB,walk,P,K,LMI,X,isRoad,HOUSE,ROOMS,goTo,beaten,SONGS,BGM,notes,bgmNote,get room(){return room},get ui(){return ui},get title(){return title},titleShow,get roll(){return roll},nearestWalk};\n/* はじめる */');
 fs.writeFileSync(tmp,s);
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1280,height:900}});
  const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
@@ -69,7 +70,7 @@ fs.writeFileSync(tmp,s);
  console.log('エラー（建物の中を歩いたあと）:',errs.length?errs:'なし');
  // 先生と戦う: 1人ずつ、決めたコマンドだけを使って たおせるか（キーで操作。反抗する はタップで操作）
  const state=()=>p.evaluate(()=>{const u=__t.ui;return u&&{k:u.k,mode:u.mode,typing:u.shown<u.text.length,ids:u.mode==='pick'?u.opts.map(o=>o[0]):null,sel:u.sel,me:u.me}});
- const TL=await p.evaluate(()=>Object.entries(__t.ROOMS).flatMap(([r,R])=>R.npcs.map((n,k)=>({r,k,id:n.id,cls:n.cls,name:n.name,hp:n.hp}))));
+ const TL=await p.evaluate(()=>Object.entries(__t.ROOMS).flatMap(([r,R])=>R.npcs.map((n,k)=>({r,k,id:n.id,cls:n.cls,name:n.name,hp:n.hp,boss:n.boss})).filter(T=>!T.boss)));
  const meet=async T=>{await p.evaluate(({r,k})=>{const R=__t.ROOMS[r];for(const m of R.npcs)m.next=1e12;const n=R.npcs[k],z=R.zones.find(z=>z[0]===n.cls);n.x=n.fx=z[1]+4;n.t=1;__t.goTo(r,n.x,n.y+1,3,{x:0,y:0})},T);
   await p.waitForTimeout(100);await p.keyboard.press('ArrowUp');await p.waitForTimeout(100);return state()};
  const bres=[`先生 ${TL.length}人: `+TL.map(T=>`${T.cls} ${T.name}（HP ${T.hp}）`).join('、')];
@@ -89,6 +90,21 @@ fs.writeFileSync(tmp,s);
   const ok=st0&&st0.k==='talk'&&await p.evaluate(id=>!__t.ui&&!__t.beaten.has(id),T.id);bres.push(`${T.name}に「やめる」: ${ok?'戦わずに終わる OK':'NG'}`)}
  {const n=await p.evaluate(()=>__t.beaten.size);const L=await p.evaluate(()=>{const L=__t.LMS.find(L=>__t.LMT[L.t].enter);const t=__t.LMT[L.t].enter.tiles[0];return[L.x0+t[0],L.y0+t[1]+1]});
   await p.evaluate(([x,y])=>__t.goTo(null,x,y,0),L);const m=await p.evaluate(()=>__t.beaten.size);bres.push(`校舎の外に出ると先生がもどる: ${n}人 → ${m}人 ${m===0?'OK':'NG'}`)}
+ // 大きな家の人: ぶつかると話しかけられ、「反抗する」だけで たおせる → エンドロール → とばす → 「タイトルに戻る」でタイトル（はじめの場所・先生ももどる）
+ const boss=()=>p.evaluate(()=>{for(const[r,R]of Object.entries(__t.ROOMS))for(const n of R.npcs)if(n.boss)return{r,x:n.x,y:n.y,name:n.name,hp:n.hp,id:n.id};return null});
+ {const B=await boss();if(!B)bres.push('大きな家の人: いない（NG）');else{
+  await p.evaluate(B=>__t.goTo(B.r,B.x,B.y+1,3,{x:0,y:0}),B);await p.waitForTimeout(100);await p.keyboard.press('ArrowUp');await p.waitForTimeout(100);
+  const st0=await state();let turns=0,g=0;
+  while(g++<300){const st=await state();if(!st)break;if(st.mode==='msg'){await p.keyboard.press('z');await p.waitForTimeout(30);continue}
+   const want=st.k==='talk'?'fight':'rebel',t=st.ids.indexOf(want);if(want==='rebel')turns++;
+   if(t%2!==st.sel%2)await p.keyboard.press(t%2>st.sel%2?'ArrowRight':'ArrowLeft');if(t>>1!==st.sel>>1)await p.keyboard.press(t>>1>st.sel>>1?'ArrowDown':'ArrowUp');await p.keyboard.press('z');await p.waitForTimeout(30)}
+  const rl=await p.evaluate(()=>!!__t.roll&&!document.getElementById('roll').hidden&&document.getElementById('rollIn').textContent);
+  bres.push(`${B.name}（HP ${B.hp}）: ${st0&&st0.k==='talk'?'話しかけられる OK':'話しかけられない（NG）'} / 「反抗する」だけで ${turns}回目に ${rl?'たおして エンドロール OK':'エンドロールにならない（NG）'}`);
+  const r=[];r.push('エンドロールの中身 '+(rl&&rl.includes('れいや')&&rl.includes('OpenStreetMap')&&rl.includes(B.name)?'OK':'NG'));
+  await p.waitForTimeout(900);await p.keyboard.press('Enter');await p.waitForTimeout(200);r.push('とばす '+(await p.evaluate(()=>__t.roll&&__t.roll.end&&!document.getElementById('rollEnd').hidden)?'OK':'NG'));
+  await p.click('#rollBack');await p.waitForTimeout(400);
+  r.push('「タイトルに戻る」 '+(await p.evaluate(()=>__t.title&&!__t.roll&&!__t.room&&__t.beaten.size===0&&__t.at(__t.P.x,__t.P.y)===__t.nearestWalk(276,104)&&!document.getElementById('title').hidden)?'OK':'NG'));
+  await p.keyboard.press('Enter');await p.waitForTimeout(400);bres.push('エンドロール: '+r.join(' / '))}}
  console.log(bres.join('\n'));
  console.log('エラー（先生と戦ったあと）:',errs.length?errs:'なし');
  // 音楽: 曲のデータ（どの小節も8、lead・bass・drum の長さが同じ）と、音の大きさ（オフラインで1回分を鳴らして、いちばん大きい所が 1 より小さいか）
@@ -106,6 +122,9 @@ fs.writeFileSync(tmp,s);
   for(let i=0;i<20&&await p.evaluate(()=>!!__t.ui);i++){await p.keyboard.press('z');await p.waitForTimeout(30)}await p.waitForTimeout(100);r.push('戦いのあと '+await st());
   {const L=await p.evaluate(()=>{const L=__t.LMS.find(L=>L.t==='bighouse');const t=__t.LMT[L.t].enter.tiles[0];return[L.x0+t[0],L.y0+t[1]+1]});
    await p.evaluate(([x,y])=>__t.goTo(null,x,y,3),L);await p.waitForTimeout(200);await step('ArrowUp');await p.waitForTimeout(200);r.push('大きな家の中 '+await st())}
+  {const B=await boss();await p.evaluate(B=>__t.goTo(B.r,B.x,B.y+1,3),B);await p.waitForTimeout(100);await p.keyboard.press('ArrowUp');await p.waitForTimeout(100);
+   for(let i=0;i<300&&!await p.evaluate(()=>!!__t.roll);i++){await p.keyboard.press('z');await p.waitForTimeout(30)}await p.waitForTimeout(300);r.push('エンドロール '+await st());
+   await p.waitForTimeout(800);await p.keyboard.press('z');await p.waitForTimeout(150);await p.keyboard.press('z');await p.waitForTimeout(300);r.push('タイトル '+await st())}
   await p.click('#bS');await p.waitForTimeout(100);r.push('「音を消す」 '+await st());
   console.log('音楽の切り替え: '+r.join(' → '))}
  console.log('エラー（音楽のあと）:',errs.length?errs:'なし');

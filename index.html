@@ -98,7 +98,27 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ui-cmds button.sel::before{content:'▶';position:absolute;left:.15em;color:var(--acc);animation:blink 1s steps(2) infinite}
 .ui-cmds button:hover{background:#ffffff14}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.scr.t-on .hud{visibility:hidden}
+.scr.t-on .hud,.scr.r-on .hud{visibility:hidden}
+/* 大きな家での戦い（黒板の代わりに窓、かべ紙） */
+.bt.home{background:repeating-linear-gradient(90deg,#c08e57 0 9%,#b17f4a 9% 9.4%) 0 100%/100% 30% no-repeat,repeating-linear-gradient(90deg,#efe3c6 0 5%,#e6d6b2 5% 10%)}
+.bt.home::before{left:28%;right:28%;top:7%;height:42%;background:linear-gradient(90deg,transparent 49%,#8a6038 49% 51%,transparent 51%),linear-gradient(#a9d8f0,#e3f3fb);border-radius:2px}
+.bt.home .bt-cls{display:none}
+/* エンドロール（大きな家の人をたおすと流れる） */
+.roll{position:absolute;inset:0;z-index:5;overflow:hidden;background:#0d0f12;color:#fff;text-align:center;font-size:clamp(12px,3.4cqw,17px);line-height:1.5}
+.roll[hidden],.roll [hidden]{display:none}
+.roll-in{position:absolute;left:0;right:0;top:0;padding:0 8%}
+.roll-in h3{margin:2.4em 0 .3em;font-weight:400;font-size:.85em;letter-spacing:.2em;color:#ffd29e}
+.roll-in p{margin:.1em 0}
+.roll-in .roll-title{margin:0;font-size:2.6em;line-height:1.1;letter-spacing:.06em;text-shadow:.05em .05em 0 #d76f17}
+.roll-in .roll-title small{display:block;font-size:.4em;letter-spacing:.35em;color:#ffd29e;text-shadow:none}
+.roll-in .roll-note{color:#aab1b8;font-size:.85em}
+.roll-in .roll-thx{margin:3em 0 0;font-size:1.3em}
+.roll-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6em}
+.roll-end p{margin:0;font-size:2.6em;letter-spacing:.4em;padding-left:.4em}
+.roll-skip{position:absolute;right:3%;bottom:2.5%;margin:0;padding:.1em .5em;border-radius:4px;background:#0d0f12;font-size:.75em;color:#aab1b8}
+.roll.static{overflow:auto}
+.roll.static .roll-in{position:static;padding-top:1.5em}
+.roll.static .roll-end{position:static;padding:2.5em 0}
 /* タイトル画面（ゲーム画面の上にかさねる。うしろに町が見える） */
 .title{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9%;padding:4% 6%;text-align:center;color:#fff;font-size:clamp(12px,3.4cqw,17px);background:linear-gradient(#0d0f12eb,#0d0f12b8 48%,#0d0f12eb);transition:opacity .3s}
 .title[hidden]{display:none}
@@ -139,6 +159,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
           <h2 class="title-name">西福田<small>RPG</small></h2>
           <button type="button" class="title-go" id="titleGo">ゲームを始める</button>
         </div>
+        <div class="roll" id="roll" hidden>
+          <div class="roll-in" id="rollIn"></div>
+          <div class="roll-end" id="rollEnd" hidden><p>おわり</p><button type="button" class="title-go" id="rollBack">タイトルに戻る</button></div>
+          <p class="roll-skip" id="rollSkip">A・Enter・タップで とばす</p>
+        </div>
       </div>
       <div class="ctl">
         <div class="dpad" aria-label="十字キー">
@@ -154,7 +179,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
         </div>
       </div>
       <div class="sys"><button type="button" id="bS">音を出す</button></div>
-      <p class="help">はじめにタイトル画面が出ます。「ゲームを始める」を押すと始まります（A・Enter・スペース・Z でも）。十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は校舎の入口から、大きな家は玄関から、中に入れます。教室の先生にぶつかると話しかけられ、「戦う」をえらぶと戦いになります（十字キーでえらんで A・Z・Enter で決める、B・X でもどる。画面をタップでも進みます）。「音を出す」を押すと音楽が鳴ります（M キーでも。もう一度押すと止まる）。</p>
+      <p class="help">はじめにタイトル画面が出ます。「ゲームを始める」を押すと始まります（A・Enter・スペース・Z でも）。十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は校舎の入口から、大きな家は玄関から、中に入れます。大きな家にいる人をたおすと、エンドロールが流れて、タイトルに戻ります。教室の先生にぶつかると話しかけられ、「戦う」をえらぶと戦いになります（十字キーでえらんで A・Z・Enter で決める、B・X でもどる。画面をタップでも進みます）。「音を出す」を押すと音楽が鳴ります（M キーでも。もう一度押すと止まる）。</p>
     </div>
   </section>
   <aside class="side">
@@ -698,16 +723,24 @@ function portrait(p){const c=C(32,32),g=c.getContext('2d'),S='#f3c6a0',D='#2a1f1
  R(g,shade(H,.35),12,3,5,1);R(g,H,10,8,3,1);R(g,H,18,8,3,1);
  R(g,D,11,10,4,1);R(g,D,17,10,4,1);R(g,D,14,11,1,1);R(g,D,17,11,1,1);
  R(g,D,12,12,2,3);R(g,D,18,12,2,3);R(g,'#fff',12,12,1,1);R(g,'#fff',18,12,1,1);
- if(p.gl)for(const x of[10,16]){R(g,p.gl,x,11,6,1);R(g,p.gl,x,15,6,1);R(g,p.gl,x,11,1,5);R(g,p.gl,x+5,11,1,5)}
+ if(p.gl)for(const x of[10,16]){R(g,p.gl,x,11,6,1);R(g,p.gl,x,15,6,1);R(g,p.gl,x,11,1,5);R(g,p.gl,x+5,11,1,5);if(p.sun){R(g,p.gl,x,11,6,5);R(g,'#5b6470',x+1,12,2,1)}}
  if(p.gl){R(g,p.gl,9,12,1,1);R(g,p.gl,22,12,1,1)}
  R(g,'#dba27e',15,16,2,1);R(g,'#8a3b2e',14,18,4,1);R(g,'#8a3b2e',13,19,1,1);R(g,'#8a3b2e',18,19,1,1);
  return c}
-for(const R0 of Object.values(ROOMS))R0.npcs=(TEACHERS[Object.keys(ROOMS).find(k=>ROOMS[k]===R0)]||[]).map(([cls,name,hp,line,pal])=>{const z=R0.zones.find(z=>z[0]===cls),x=z[1]+4,y=z[2]+2;
- return{id:R0.name+cls,cls,name,hp,line,pal,x,y,fx:x,fy:y,t:1,dir:0,step:0,a:z[1]+1,b:z[3]-1,next:0,img:[0,1,2,3].map(d=>[0,1,2].map(f=>teacher(d,f,pal)))}});
+/* 大きな家の人（ユーザーの指示:「大きな家に入るとなんか人がいて、そいつ倒すとエンドロールにしてタイトル戻る」。人は仮、コマンドは先生と同じ）
+   x,y: 立つ場所（1階のろうか、玄関の3マス先）。動かずに玄関のほうを向いている。たおすとエンドロール（rollStart） */
+const BOSSES={house1:[{cls:'大きな家',name:'なぞの人',hp:15,x:10,y:9,line:'……よく 来たな。 待っていたぞ。',place:'家',bg:'home',
+ pal:{j:'#2d2a3a',h:'#cfd3d8',lg:'#1d1f24',tie:'#c8392b',gl:'#14171b',sun:1},
+ taunt:['「ここは わたしの 家だ！」','クッションを 投げてきた！','「くつを ぬぎなさい！」','テレビの リモコンを 投げてきた！'],
+ win:n=>[`${n.name}「……まいった。 きみの 勝ちだ。」`,`${n.name}は すうっと 消えていった……。`]}]};
+const teacherWin=n=>[`${n.name}「……今日は 自習に します」`,`${n.name}は 職員室に 帰っていった。`];
+for(const[id,R0]of Object.entries(ROOMS))R0.npcs=[...(TEACHERS[id]||[]).map(([cls,name,hp,line,pal])=>{const z=R0.zones.find(z=>z[0]===cls),x=z[1]+4,y=z[2]+2;
+ return{id:R0.name+cls,cls,name,hp,line,pal,x,y,fx:x,fy:y,t:1,dir:0,step:0,a:z[1]+1,b:z[3]-1,next:0,win:teacherWin,img:[0,1,2,3].map(d=>[0,1,2].map(f=>teacher(d,f,pal)))}}),
+ ...(BOSSES[id]||[]).map(B=>({...B,id:id+B.name,boss:true,still:true,fx:B.x,fy:B.y,t:1,dir:0,step:0,a:B.x,b:B.x,next:0,img:[0,1,2,3].map(d=>[0,1,2].map(f=>teacher(d,f,B.pal)))}))];
 const beaten=new Set();
 const npcAt=(x,y)=>room?ROOMS[room].npcs.find(n=>!beaten.has(n.id)&&(n.x===x&&n.y===y||n.t<1&&n.fx===x&&n.fy===y)):undefined;
-function npcTick(dt,ts){if(!room||ui)return;const Rm=ROOMS[room];for(const n of Rm.npcs){if(beaten.has(n.id))continue;
- if(n.t<1){n.t=Math.min(1,n.t+dt/260);continue}
+function npcTick(dt,ts){if(!room||ui||roll)return;const Rm=ROOMS[room];for(const n of Rm.npcs){if(beaten.has(n.id))continue;
+ if(n.t<1){n.t=Math.min(1,n.t+dt/260);continue}if(n.still)continue;
  if(ts<n.next)continue;n.next=ts+900+Math.random()*1600;const r=Math.random();if(r<.25){n.dir=0;continue}
  const d=r<.625?1:2,nx=n.x+(d===1?-1:1);n.dir=d;
  if(nx<n.a||nx>n.b||!Rm.walk(nx,n.y)||nx===P.x&&n.y===P.y||P.t<1&&nx===P.fx&&n.y===P.fy)continue;
@@ -741,12 +774,12 @@ function hud(){if(room){const Rm=ROOMS[room],z=Rm.zone(P.x,P.y);areaEl.textConte
  let near=null;if(LMI[i]<0)for(const[dx,dy]of NB){const j=at(P.x+dx,P.y+dy);if(j>=0&&LMI[j]>=0){near=LMS[LMI[j]];break}}
  const inL=LMI[i]>=0?LMS[LMI[i]]:null,ent=inL&&LMT[inL.t].enter&&LMT[inL.t].enter.tiles.some(([ex,ey])=>ex===P.x-inL.x0&&ey+1===P.y-inL.y0);
  areaEl.textContent=ent?inL.n+'の入口':LMI[i]>=0?LMS[LMI[i]].n+'の'+LMT[LMS[LMI[i]].t].in:near?near.n+'の前':mj&&k!==ROAD?on+mj[4]:on+nm.n+(Math.hypot(nm.x-P.x,nm.y-P.y)>24?'の近く':'');posEl.textContent=`${P.x},${P.y}`}
-function warpIdx(i){if(i<0)return;if(title)gameStart();if(ui)uiClose();beaten.clear();room=null;P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;hud();save();drawOv();view.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+function warpIdx(i){if(i<0||roll)return;if(title)gameStart();if(ui)uiClose();beaten.clear();room=null;P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;hud();save();drawOv();view.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
 
 /* 動き */
 const DIRV=[[0,1],[-1,0],[1,0],[0,-1]];
 const held=()=>{let d=-1;for(const k of keys)d=k;return d};
-function tryStep(){if(ui||title)return;const d=held();if(d<0)return;P.dir=d;const nx=P.x+DIRV[d][0],ny=P.y+DIRV[d][1];const n=npcAt(nx,ny);if(n){talk(n);return}if(canWalk(nx,ny)){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.step^=1}}
+function tryStep(){if(ui||title||roll)return;const d=held();if(d<0)return;P.dir=d;const nx=P.x+DIRV[d][0],ny=P.y+DIRV[d][1];const n=npcAt(nx,ny);if(n){talk(n);return}if(canWalk(nx,ny)){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.step^=1}}
 let last=0;
 function frame(ts){const dt=Math.min(64,ts-(last||ts));last=ts;
  if(P.t<1){P.t=Math.min(1,P.t+dt/(dash?75:150));if(P.t>=1){if(!checkWarp()){hud();drawOv();save()}tryStep()}}else tryStep();
@@ -783,14 +816,14 @@ function render(ts){if(room){renderRoom(ts);return}const z=zoom?8:16,cols=320/z,
 
 /* 入力 */
 const KM={ArrowDown:0,s:0,S:0,ArrowLeft:1,a:1,A:1,ArrowRight:2,d:2,D:2,ArrowUp:3,w:3,W:3};
-addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){soundToggle();return}if(title){titleKey(e);return}if(ui){uiKey(e);return}if(e.key in KM){keys.delete(KM[e.key]);keys.add(KM[e.key]);e.preventDefault();if(P.t>=1)tryStep()}else if(e.key==='Shift')dash=true;else if(e.key==='z'||e.key==='Z')toggleZoom()});
+addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){soundToggle();return}if(title){titleKey(e);return}if(roll){rollKey(e);return}if(ui){uiKey(e);return}if(e.key in KM){keys.delete(KM[e.key]);keys.add(KM[e.key]);e.preventDefault();if(P.t>=1)tryStep()}else if(e.key==='Shift')dash=true;else if(e.key==='z'||e.key==='Z')toggleZoom()});
 addEventListener('keyup',e=>{if(ui&&e.key===' ')e.preventDefault();if(e.key in KM)keys.delete(KM[e.key]);else if(e.key==='Shift')dash=false});
 addEventListener('blur',()=>{keys.clear();dash=false});
 const hold=(el,on,off)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('on');on()});const up=()=>{el.classList.remove('on');off()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,up));el.addEventListener('contextmenu',e=>e.preventDefault())};
-document.querySelectorAll('.dpad button').forEach(b=>{const d=+b.dataset.d;hold(b,()=>{if(title)return;if(ui){uiMove(d);return}keys.delete(d);keys.add(d)},()=>keys.delete(d))});
-hold(document.getElementById('bB'),()=>{if(title)return;if(ui){uiBack();return}dash=true},()=>dash=false);
+document.querySelectorAll('.dpad button').forEach(b=>{const d=+b.dataset.d;hold(b,()=>{if(title||roll)return;if(ui){uiMove(d);return}keys.delete(d);keys.add(d)},()=>keys.delete(d))});
+hold(document.getElementById('bB'),()=>{if(title||roll)return;if(ui){uiBack();return}dash=true},()=>dash=false);
 function toggleZoom(){zoom^=1;save();drawOv()}
-document.getElementById('bA').addEventListener('click',()=>title?gameStart():ui?uiOk():toggleZoom());
+document.getElementById('bA').addEventListener('click',()=>title?gameStart():roll?rollOk():ui?uiOk():toggleZoom());
 
 const lmsEl=document.getElementById('lms');
 lmsEl.innerHTML=LMS.map((L,k)=>{const T=LMT[L.t],n=nearName(L.x0+(T.w>>1),L.y0+(T.h>>1));return`<li><span>${L.n}<br><small style="color:var(--dim)">${L.kd||T.name}・${n.n}のあたり${T.enter?'・中に入れる':''}</small></span><button data-k="${k}">見に行く</button></li>`}).join('');
@@ -822,6 +855,7 @@ ov.addEventListener('click',e=>{const r=ov.getBoundingClientRect();warpIdx(neare
 document.fonts&&document.fonts.ready.then(drawOv);
 
 /* 会話と戦い: 先生にぶつかる → 話しかけられる（戦う／やめる） → 戦い
+   大きな家の なぞの人（BOSSES。人は仮）も同じ戦い・同じコマンド。せりふ（taunt・win）と背景（bg:'home'）だけちがう。たおすとエンドロール（rollStart）
    コマンド: 先生の言うことを聞く・反抗する・逃げ出す・特殊スキル（叫ぶ・チャイムのまね・黒板をひっかく）
    どのコマンドでも先生に 2〜6 のダメージが入るので、どれをえらんでも かならず たおせる（ユーザーの指示）
    主人公の名前は HERO_NAME（いまは「れいや」。ユーザーが「一旦」と決めた名前）
@@ -836,14 +870,14 @@ const SKILLS=[['shout','叫ぶ'],['chime','チャイムのまね'],['board','黒
 const ACT={
  listen:n=>[[`${HERO_NAME}は 先生の言うことを すなおに 聞いた。`,`${n.name}は 感動して 泣きだした！`],dice(2,4)],
  rebel:n=>[[`${HERO_NAME}は「いやです！」と 反抗した！`,`${n.name}の 心が ゆれた！`],dice(3,5)],
- run:n=>[[`${HERO_NAME}は 教室から 逃げ出した！`,`${n.name}は 追いかけてきて、すべって ころんだ！`],dice(2,4)],
+ run:n=>[[`${HERO_NAME}は ${n.place||'教室'}から 逃げ出した！`,`${n.name}は 追いかけてきて、すべって ころんだ！`],dice(2,4)],
  shout:n=>[[`${HERO_NAME}は おなかの底から 叫んだ！「わーーーっ！！」`,`${n.name}の 耳が キーンと なった！`],dice(4,6)],
  chime:n=>[[`${HERO_NAME}は「キーンコーンカーンコーン」と チャイムの まねをした！`,`${n.name}は 授業が 終わったと かんちがいした！`],dice(3,6)],
  board:n=>[[`${HERO_NAME}は 黒板を ツメで ひっかいた！ キキーーッ！`,`${n.name}は 耳を ふさいだ！`],dice(4,5)]};
 const TAUNT=['「廊下に 立ってなさい！」','「宿題を 2倍にします！」','チョークを 投げてきた！','「先生の目を 見なさい！」','黒板を バンッと たたいた！','「静かに しなさい！」'];
 function talk(n){keys.clear();dash=false;n.dir=[3,2,1,0][P.dir];ui={k:'talk',n,mode:'pick',opts:[['fight','戦う'],['no','やめる']],sel:0};show(`${n.cls}の ${n.name}「${n.line}」`)}
 function battle(n){ui={k:'battle',n,hp:n.hp,max:n.hp,me:20,meMax:20,mode:'msg',sel:0,last:0};
- const g=btFace.getContext('2d');g.clearRect(0,0,32,32);g.drawImage(portrait(n.pal),0,0);btFace.classList.remove('hit','gone');btCls.textContent=n.cls;
+ const g=btFace.getContext('2d');g.clearRect(0,0,32,32);g.drawImage(portrait(n.pal),0,0);btFace.classList.remove('hit','gone');btCls.textContent=n.cls;btEl.classList.toggle('home',n.bg==='home');
  say([`${n.name}との 戦いが はじまった！`],menu)}
 function menu(){ui.mode='pick';ui.opts=CMDS;ui.sel=ui.last;show('どうする？')}
 function skillMenu(){ui.mode='pick';ui.opts=SKILLS;ui.sel=0;show('どの 特殊スキルを つかう？')}
@@ -851,8 +885,8 @@ function pick(id){const n=ui.n;
  if(id==='no'){uiClose();return}if(id==='fight'){battle(n);return}if(id==='skill'){ui.last=3;skillMenu();return}if(id==='back'){menu();return}
  const c=CMDS.findIndex(c=>c[0]===id);if(c>=0)ui.last=c;
  const[ls,d]=ACT[id](n),q=[...ls,[`${n.name}に ${d}の ダメージ！`,()=>{ui.hp=Math.max(0,ui.hp-d);hit(btFace,'hit')}]];
- if(ui.hp-d<=0){q.push([`${n.name}を たおした！`,()=>{hit(btFace,'gone');ui.won=true}],`${n.name}「……今日は 自習に します」`,`${n.name}は 職員室に 帰っていった。`);say(q,()=>{beaten.add(n.id);uiClose();fadeAt=performance.now()});return}
- const t=TAUNT[dice(0,TAUNT.length-1)],e=Math.min(dice(1,3),ui.me-1);
+ if(ui.hp-d<=0){q.push([`${n.name}を たおした！`,()=>{hit(btFace,'gone');ui.won=true}],...n.win(n));say(q,()=>{beaten.add(n.id);uiClose();if(n.boss)rollStart();else fadeAt=performance.now()});return}
+ const tl=n.taunt||TAUNT,t=tl[dice(0,tl.length-1)],e=Math.min(dice(1,3),ui.me-1);
  q.push(t[0]==='「'?n.name+t:`${n.name}は ${t}`,[e>0?`${HERO_NAME}は ${e}の ダメージを うけた！`:`${HERO_NAME}は なんとか もちこたえた！`,()=>{ui.me-=e;hit(btEl,'ouch')}]);say(q,menu)}
 function hit(el,k){el.classList.remove(k);void el.offsetWidth;el.classList.add(k)}
 function say(q,then){ui.mode='msg';ui.q=q;ui.then=then;next()}
@@ -879,14 +913,36 @@ uiEl.addEventListener('click',e=>{if(ui&&ui.mode==='msg'&&!e.target.closest('but
    始まる場所は前に遊んだ所（保存した場所）。「見に行く」や全体地図をタップしたときも始まる */
 const titleEl=document.getElementById('title'),titleGo=document.getElementById('titleGo'),scrEl=view.parentElement;
 let title=true;
-function titleShow(){title=true;keys.clear();dash=false;titleEl.hidden=false;titleEl.classList.remove('out');scrEl.classList.add('t-on');bAEl.dataset.ui='title';bAEl.innerHTML='<b>A</b>始める';bAEl.setAttribute('aria-label','ゲームを始める')}
+function titleShow(){title=true;keys.clear();dash=false;titleEl.hidden=false;titleEl.classList.remove('out');scrEl.classList.add('t-on');abMode('title','始める','ゲームを始める')}
+function abMode(k,t,l){bAEl.dataset.ui=k;bAEl.innerHTML='<b>A</b>'+t;bAEl.setAttribute('aria-label',l)}
 function gameStart(){if(!title)return;title=false;keys.clear();dash=false;scrEl.classList.remove('t-on');setAB(false);fadeAt=performance.now();
  if(document.activeElement===titleGo)titleGo.blur();if(reduce)titleEl.hidden=true;else{titleEl.classList.add('out');setTimeout(()=>{if(!title)titleEl.hidden=true},300)}}
 function titleKey(e){const k=e.key;if(k==='Enter'||k===' '||k==='z'||k==='Z'){e.preventDefault();if(!e.repeat)gameStart()}else if(k in KM)e.preventDefault()}
 titleGo.addEventListener('click',gameStart);
 
+/* エンドロール: 大きな家の人（BOSSES）をたおすと流れる。下から上へ流れて、さいごに「おわり」と「タイトルに戻る」
+   A・Enter・スペース・Z・タップで とばせる（流れはじめて 0.8秒は とばさない）。「タイトルに戻る」で、はじめの場所にもどしてタイトル画面へ
+   動きを減らす設定なら流さずに、全部を一度に出す（スクロールで読める） */
+const rollEl=document.getElementById('roll'),rollIn=document.getElementById('rollIn'),rollEnd=document.getElementById('rollEnd'),rollBack=document.getElementById('rollBack'),rollSkip=document.getElementById('rollSkip');
+let roll=null;
+function credits(){const sec=(h,a)=>`<h3>${h}</h3>`+a.map(t=>`<p>${t}</p>`).join(''),npcs=Object.values(ROOMS).flatMap(R=>R.npcs);
+ return`<p class="roll-title">${document.querySelector('.title-name').innerHTML}</p>`+sec('主人公',[HERO_NAME])+sec('登場人物',[...npcs.filter(n=>n.boss),...npcs.filter(n=>!n.boss)].map(n=>n.name))+
+  sec('舞台',['名古屋市港区 西福田のあたり'])+sec('地図データ',['OpenStreetMap','© OpenStreetMap contributors'])+
+  sec('音楽',Object.values(SONGS).map(S=>`「${S.name}」`))+'<p class="roll-note">（このゲームのために作った オリジナル曲）</p>'+sec('文字',['DotGothic16'])+'<p class="roll-thx">あそんでくれて ありがとう！</p>'}
+function rollStart(){keys.clear();dash=false;rollIn.innerHTML=credits();rollEl.hidden=false;rollEnd.hidden=true;rollSkip.hidden=reduce;rollEl.classList.toggle('static',reduce);rollEl.scrollTop=0;
+ scrEl.classList.add('r-on');roll={end:false,anim:null,t0:performance.now()};abMode('roll','とばす','エンドロールを とばす');
+ if(reduce||!rollIn.animate){rollFinish();return}
+ const H=rollEl.clientHeight,h=rollIn.offsetHeight;roll.anim=rollIn.animate([{transform:`translateY(${H}px)`},{transform:`translateY(${-h}px)`}],{duration:(H+h)/H*7000,easing:'linear',fill:'forwards'});roll.anim.onfinish=rollFinish}
+function rollFinish(){if(!roll||roll.end)return;roll.end=true;rollEnd.hidden=false;rollSkip.hidden=true;abMode('roll','戻る','タイトルに戻る');if(!reduce)rollIn.hidden=true}
+function rollOk(){if(!roll||performance.now()-roll.t0<800)return;if(!roll.end){if(roll.anim)roll.anim.finish();rollFinish();return}rollToTitle()}
+function rollToTitle(){if(!roll)return;if(roll.anim)roll.anim.cancel();roll=null;rollEl.hidden=true;rollIn.hidden=false;scrEl.classList.remove('r-on');
+ beaten.clear();room=null;WP=null;const i=nearestWalk(276,104);P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;P.dir=0;save();hud();drawOv();titleShow();fadeAt=performance.now()}
+function rollKey(e){const k=e.key;if(k==='Enter'||k===' '||k==='z'||k==='Z'){e.preventDefault();if(!e.repeat)rollOk()}else if(k in KM)e.preventDefault()}
+rollEl.addEventListener('click',e=>{if(roll&&!roll.end&&!e.target.closest('button'))rollOk()});
+rollBack.addEventListener('click',()=>{if(roll&&roll.end)rollToTitle()});
+
 /* 音楽（BGM）: 「音を出す」ボタン（か M キー）を押したときだけ鳴る。はじめは鳴らない（ユーザーの指示）。もう一度押すと止まる
-   曲はこのプログラムで作ったオリジナル（音楽のファイルは使っていない）。場所で曲が変わる: 外 town・小学校の中 school・家の中 home・戦い battle・勝ったとき win（建物の中は ROOMS の bgm）
+   曲はこのプログラムで作ったオリジナル（音楽のファイルは使っていない）。場所で曲が変わる: 外 town・小学校の中 school・家の中 home・戦い battle・勝ったとき win・エンドロール ending（建物の中は ROOMS の bgm）
    1曲は lead（細い四角の波）・bass（三角の波）・drum（ノイズ）の3つ。長さの1は8分音符1つ分
    lead・bass: 音名+オクターブ（c4 がまん中のド、# はシャープ）/長さ（書かなければ1）。r は休み。| は小節の区切り（1小節＝8。読みとばす）
    roots: ベースの根音（半小節に1つ）。bp: 半小節ぶんのベースの形 [根音から何半音上か（null は休み）, 長さ]（2つあれば交互に使う）
@@ -910,6 +966,9 @@ const SONGS={
  home:{name:'ひと休み',bpm:92,duty:.125,loop:true,
   lead:'f5/3 e5 c5/2 a4/2 | d5/3 e5 f5/2 a5/2 | bb5/3 a5 g5/2 f5/2 | e5/4 g5/2 c5/2 | f5/3 e5 c5/2 a4/2 | d5/2 f5/2 a5/2 d6/2 | bb5/2 a5 g5 e5/2 g5/2 | f5/6 r/2',
   roots:'f2 f2 d2 d2 bb2 bb2 c3 c3 f2 f2 d2 d2 g2 c3 f2 f2',bp:[[[0,1],[7,1],[12,1],[7,1]]],drum:''},
+ ending:{name:'エンドロール',bpm:88,duty:.5,loop:true,
+  lead:'e5/3 d5 c5/2 g4/2 | a4/3 c5 f5/2 e5/2 | d5/3 c5 b4/2 g4/2 | c5/6 r/2 | e5/3 f5 g5/2 e5/2 | a5/3 g5 f5/2 a5/2 | g5/2 e5/2 d5/2 b4/2 | c5/6 r/2',
+  roots:'c3 c3 f2 f2 g2 g2 c3 c3 c3 a2 f2 f2 g2 g2 c3 c3',bp:[[[0,2],[7,2]],[[12,2],[7,2]]],drum:''},
  win:{name:'勝ったとき',bpm:150,duty:.25,loop:false,
   lead:'c5 e5 g5 c6/3 | a5 f5 a5 c6/2 | b5 g5 b5 d6/2 | c6/6',bass:'c3/6 f2/5 g2/5 c3/6',drum:''}};
 const midi=n=>{const m=/^([a-g])(#|b)?(\d)$/.exec(n);if(!m)throw new Error('音名がちがう: '+n);return 12*(+m[3]+1)+{c:0,d:2,e:4,f:5,g:7,a:9,b:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
@@ -934,7 +993,7 @@ function bgmTick(){const c=BGM.ctx,s=BGM.st;if(!c||!s)return;const S=SONGS[s.k],
  while(s.t0+s.u*spu<now+.25){if(!S.loop&&s.u>=S.L)return;for(const e of S.ev[s.u%S.L])bgmNote(c,s.g,S,e,s.t0+s.u*spu,spu);s.u++}}
 function bgmPlay(k){const c=BGM.ctx;if(BGM.st){const g=BGM.st.g;g.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>g.disconnect(),700)}
  BGM.song=k;BGM.st=null;if(!k)return;const g=c.createGain();g.connect(BGM.out);BGM.st={k,g,t0:c.currentTime+.08,u:0};bgmTick()}
-const bgmWant=()=>ui&&ui.k==='battle'?(ui.won?'win':'battle'):room?ROOMS[room].bgm||'school':'town';
+const bgmWant=()=>roll?'ending':ui&&ui.k==='battle'?(ui.won?'win':'battle'):room?ROOMS[room].bgm||'school':'town';
 const bSEl=document.getElementById('bS');
 function soundToggle(){
  if(!BGM.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){bSEl.textContent='音が出せません';bSEl.disabled=true;return}
