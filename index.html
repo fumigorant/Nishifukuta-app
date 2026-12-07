@@ -98,6 +98,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ui-cmds button.sel::before{content:'▶';position:absolute;left:.15em;color:var(--acc);animation:blink 1s steps(2) infinite}
 .ui-cmds button:hover{background:#ffffff14}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.scr.t-on .hud{visibility:hidden}
+/* タイトル画面（ゲーム画面の上にかさねる。うしろに町が見える） */
+.title{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9%;padding:4% 6%;text-align:center;color:#fff;font-size:clamp(12px,3.4cqw,17px);background:linear-gradient(#0d0f12eb,#0d0f12b8 48%,#0d0f12eb);transition:opacity .3s}
+.title[hidden]{display:none}
+.title.out{opacity:0;pointer-events:none}
+.title-name{margin:0;font-weight:400;font-size:15cqw;line-height:1;letter-spacing:.06em;text-shadow:.05em .05em 0 #d76f17,.1em .1em 0 #14171b}
+.title-name small{display:block;margin-top:.5em;font-size:.26em;letter-spacing:.35em;color:#ffd29e;text-shadow:0 2px 0 #14171b}
+.title-go{font:inherit;font-size:1.35em;color:#fff;background:#14171b;border:3px solid #f3efe6;border-radius:8px;box-shadow:0 0 0 2px #14171b,0 4px 0 2px #14171b;padding:.45em 1.4em .45em 1.9em;min-height:44px;cursor:pointer;position:relative}
+.title-go::before{content:'▶';position:absolute;left:.6em;color:var(--acc);animation:blink 1s steps(2) infinite}
+.title-go:hover{background:#2a2d33}
+.title-go:active{transform:translateY(3px);box-shadow:0 0 0 2px #14171b,0 1px 0 2px #14171b}
+@media(prefers-reduced-motion:reduce){.title{transition:none}.title-go::before{animation:none}}
 @media(prefers-reduced-motion:reduce){.bt,.bt-face.hit,.bt.ouch,.nx,.ui-cmds button.sel::before{animation:none}.bt-face.gone{animation:none;opacity:0}.hp i{transition:none}}
 @media(max-width:600px){.con{padding:12px 12px 18px;border-radius:18px 18px 40px 18px}.dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.ab button{width:58px;height:58px}h1 small{display:block;margin:6px 0 0}}
 </style>
@@ -107,7 +119,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <header><h1>西福田マップ<small>格子の道・西福田のあたり</small></h1></header>
   <section>
     <div class="con">
-      <div class="scr">
+      <div class="scr t-on">
         <canvas id="view" width="320" height="256" aria-label="西福田のフィールド画面"></canvas>
         <div class="hud" id="area">西福田</div>
         <div class="hud" id="pos">0,0</div>
@@ -122,6 +134,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
             <p class="ui-msg"><span id="uiTxt" aria-hidden="true"></span><b class="nx" id="uiNx" aria-hidden="true">▼</b><span class="sr" id="uiSr" aria-live="polite"></span></p>
             <div class="ui-cmds" id="uiCmds"></div>
           </div>
+        </div>
+        <div class="title" id="title">
+          <h2 class="title-name">西福田<small>RPG</small></h2>
+          <button type="button" class="title-go" id="titleGo">ゲームを始める</button>
         </div>
       </div>
       <div class="ctl">
@@ -138,7 +154,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
         </div>
       </div>
       <div class="sys"><button type="button" id="bS">音を出す</button></div>
-      <p class="help">十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は校舎の入口から、大きな家は玄関から、中に入れます。教室の先生にぶつかると話しかけられ、「戦う」をえらぶと戦いになります（十字キーでえらんで A・Z・Enter で決める、B・X でもどる。画面をタップでも進みます）。「音を出す」を押すと音楽が鳴ります（M キーでも。もう一度押すと止まる）。</p>
+      <p class="help">はじめにタイトル画面が出ます。「ゲームを始める」を押すと始まります（A・Enter・スペース・Z でも）。十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は校舎の入口から、大きな家は玄関から、中に入れます。教室の先生にぶつかると話しかけられ、「戦う」をえらぶと戦いになります（十字キーでえらんで A・Z・Enter で決める、B・X でもどる。画面をタップでも進みます）。「音を出す」を押すと音楽が鳴ります（M キーでも。もう一度押すと止まる）。</p>
     </div>
   </section>
   <aside class="side">
@@ -725,12 +741,12 @@ function hud(){if(room){const Rm=ROOMS[room],z=Rm.zone(P.x,P.y);areaEl.textConte
  let near=null;if(LMI[i]<0)for(const[dx,dy]of NB){const j=at(P.x+dx,P.y+dy);if(j>=0&&LMI[j]>=0){near=LMS[LMI[j]];break}}
  const inL=LMI[i]>=0?LMS[LMI[i]]:null,ent=inL&&LMT[inL.t].enter&&LMT[inL.t].enter.tiles.some(([ex,ey])=>ex===P.x-inL.x0&&ey+1===P.y-inL.y0);
  areaEl.textContent=ent?inL.n+'の入口':LMI[i]>=0?LMS[LMI[i]].n+'の'+LMT[LMS[LMI[i]].t].in:near?near.n+'の前':mj&&k!==ROAD?on+mj[4]:on+nm.n+(Math.hypot(nm.x-P.x,nm.y-P.y)>24?'の近く':'');posEl.textContent=`${P.x},${P.y}`}
-function warpIdx(i){if(i<0)return;if(ui)uiClose();beaten.clear();room=null;P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;hud();save();drawOv();view.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+function warpIdx(i){if(i<0)return;if(title)gameStart();if(ui)uiClose();beaten.clear();room=null;P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;hud();save();drawOv();view.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
 
 /* 動き */
 const DIRV=[[0,1],[-1,0],[1,0],[0,-1]];
 const held=()=>{let d=-1;for(const k of keys)d=k;return d};
-function tryStep(){if(ui)return;const d=held();if(d<0)return;P.dir=d;const nx=P.x+DIRV[d][0],ny=P.y+DIRV[d][1];const n=npcAt(nx,ny);if(n){talk(n);return}if(canWalk(nx,ny)){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.step^=1}}
+function tryStep(){if(ui||title)return;const d=held();if(d<0)return;P.dir=d;const nx=P.x+DIRV[d][0],ny=P.y+DIRV[d][1];const n=npcAt(nx,ny);if(n){talk(n);return}if(canWalk(nx,ny)){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.step^=1}}
 let last=0;
 function frame(ts){const dt=Math.min(64,ts-(last||ts));last=ts;
  if(P.t<1){P.t=Math.min(1,P.t+dt/(dash?75:150));if(P.t>=1){if(!checkWarp()){hud();drawOv();save()}tryStep()}}else tryStep();
@@ -767,14 +783,14 @@ function render(ts){if(room){renderRoom(ts);return}const z=zoom?8:16,cols=320/z,
 
 /* 入力 */
 const KM={ArrowDown:0,s:0,S:0,ArrowLeft:1,a:1,A:1,ArrowRight:2,d:2,D:2,ArrowUp:3,w:3,W:3};
-addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){soundToggle();return}if(ui){uiKey(e);return}if(e.key in KM){keys.delete(KM[e.key]);keys.add(KM[e.key]);e.preventDefault();if(P.t>=1)tryStep()}else if(e.key==='Shift')dash=true;else if(e.key==='z'||e.key==='Z')toggleZoom()});
+addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){soundToggle();return}if(title){titleKey(e);return}if(ui){uiKey(e);return}if(e.key in KM){keys.delete(KM[e.key]);keys.add(KM[e.key]);e.preventDefault();if(P.t>=1)tryStep()}else if(e.key==='Shift')dash=true;else if(e.key==='z'||e.key==='Z')toggleZoom()});
 addEventListener('keyup',e=>{if(ui&&e.key===' ')e.preventDefault();if(e.key in KM)keys.delete(KM[e.key]);else if(e.key==='Shift')dash=false});
 addEventListener('blur',()=>{keys.clear();dash=false});
 const hold=(el,on,off)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('on');on()});const up=()=>{el.classList.remove('on');off()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,up));el.addEventListener('contextmenu',e=>e.preventDefault())};
-document.querySelectorAll('.dpad button').forEach(b=>{const d=+b.dataset.d;hold(b,()=>{if(ui){uiMove(d);return}keys.delete(d);keys.add(d)},()=>keys.delete(d))});
-hold(document.getElementById('bB'),()=>{if(ui){uiBack();return}dash=true},()=>dash=false);
+document.querySelectorAll('.dpad button').forEach(b=>{const d=+b.dataset.d;hold(b,()=>{if(title)return;if(ui){uiMove(d);return}keys.delete(d);keys.add(d)},()=>keys.delete(d))});
+hold(document.getElementById('bB'),()=>{if(title)return;if(ui){uiBack();return}dash=true},()=>dash=false);
 function toggleZoom(){zoom^=1;save();drawOv()}
-document.getElementById('bA').addEventListener('click',()=>ui?uiOk():toggleZoom());
+document.getElementById('bA').addEventListener('click',()=>title?gameStart():ui?uiOk():toggleZoom());
 
 const lmsEl=document.getElementById('lms');
 lmsEl.innerHTML=LMS.map((L,k)=>{const T=LMT[L.t],n=nearName(L.x0+(T.w>>1),L.y0+(T.h>>1));return`<li><span>${L.n}<br><small style="color:var(--dim)">${L.kd||T.name}・${n.n}のあたり${T.enter?'・中に入れる':''}</small></span><button data-k="${k}">見に行く</button></li>`}).join('');
@@ -859,6 +875,16 @@ function uiDraw(){if(!ui){uiEl.hidden=true;return}const b=ui.k==='battle',pk=ui.
 uiCmds.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ui||ui.mode!=='pick')return;ui.sel=+b.dataset.i;pick(ui.opts[ui.sel][0])});
 uiEl.addEventListener('click',e=>{if(ui&&ui.mode==='msg'&&!e.target.closest('button'))uiOk()});
 
+/* タイトル画面: 開くとはじめに出る。「ゲームを始める」を押すと始まる（ゲーム機の A、Enter・スペース・Z でも）。それまでは歩けない
+   始まる場所は前に遊んだ所（保存した場所）。「見に行く」や全体地図をタップしたときも始まる */
+const titleEl=document.getElementById('title'),titleGo=document.getElementById('titleGo'),scrEl=view.parentElement;
+let title=true;
+function titleShow(){title=true;keys.clear();dash=false;titleEl.hidden=false;titleEl.classList.remove('out');scrEl.classList.add('t-on');bAEl.dataset.ui='title';bAEl.innerHTML='<b>A</b>始める';bAEl.setAttribute('aria-label','ゲームを始める')}
+function gameStart(){if(!title)return;title=false;keys.clear();dash=false;scrEl.classList.remove('t-on');setAB(false);fadeAt=performance.now();
+ if(document.activeElement===titleGo)titleGo.blur();if(reduce)titleEl.hidden=true;else{titleEl.classList.add('out');setTimeout(()=>{if(!title)titleEl.hidden=true},300)}}
+function titleKey(e){const k=e.key;if(k==='Enter'||k===' '||k==='z'||k==='Z'){e.preventDefault();if(!e.repeat)gameStart()}else if(k in KM)e.preventDefault()}
+titleGo.addEventListener('click',gameStart);
+
 /* 音楽（BGM）: 「音を出す」ボタン（か M キー）を押したときだけ鳴る。はじめは鳴らない（ユーザーの指示）。もう一度押すと止まる
    曲はこのプログラムで作ったオリジナル（音楽のファイルは使っていない）。場所で曲が変わる: 外 town・小学校の中 school・家の中 home・戦い battle・勝ったとき win（建物の中は ROOMS の bgm）
    1曲は lead（細い四角の波）・bass（三角の波）・drum（ノイズ）の3つ。長さの1は8分音符1つ分
@@ -923,8 +949,9 @@ document.addEventListener('visibilitychange',()=>{if(!BGM.ctx||!BGM.on)return;co
 function start(d){let s=d&&Number.isInteger(d.x)?d:null;if(!s){try{s=JSON.parse(localStorage.getItem('nf-west-pos4')||'null')}catch(e){}}
  if(s&&s.room&&ROOMS[s.room]&&ROOMS[s.room].walk(s.x,s.y)&&Number.isInteger(s.wx)&&Number.isInteger(s.wy)){room=s.room;WP={x:s.wx,y:s.wy};P.x=P.fx=s.x;P.y=P.fy=s.y}
  else{const i=s&&walk(at(s.x,s.y))?at(s.x,s.y):nearestWalk(276,104);P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W}P.dir=s&&s.dir>=0&&s.dir<4?s.dir:0;zoom=s&&s.zoom?1:0;
+ if(d&&d.started){title=false;titleEl.hidden=true;scrEl.classList.remove('t-on')}else titleShow();
  hud();drawOv();requestAnimationFrame(frame)}
-window.claude?.hot?.snapshot?.(()=>({x:P.x,y:P.y,dir:P.dir,zoom,room,wx:WP&&WP.x,wy:WP&&WP.y}));
+window.claude?.hot?.snapshot?.(()=>({x:P.x,y:P.y,dir:P.dir,zoom,room,wx:WP&&WP.x,wy:WP&&WP.y,started:!title}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

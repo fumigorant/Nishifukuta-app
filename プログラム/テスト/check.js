@@ -5,18 +5,27 @@
 //              建物の中（歩ける所がつながっているか、入口・階段・出口で切り替わるか）
 //              先生との戦い（ぶつかると話しかけられるか、どのコマンドだけを使っても たおせるか、やめるで終われるか）
 //              音楽（曲の小節・パートの長さがそろっているか、音が大きすぎないか、「音を出す」で鳴って場所で曲が変わるか）
+//              タイトル画面（はじめに出るか、押す前は歩けないか、「ゲームを始める」・Enter・A で始まるか）
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const top=path.join(__dirname,'..','..');
 const html=process.argv[2]||['index.html','nishifukuda-map.html'].map(f=>path.join(top,f)).find(f=>fs.existsSync(f))||path.join(top,'index.html');
 const tmp=path.join(path.dirname(html),'_check_tmp.html');
 let s=fs.readFileSync(html,'utf8');
 if(!s.includes('/* はじめる */'))throw new Error('HTML の形がちがいます');
-s=s.replace('/* はじめる */','window.__t={LMS,LMT,N,W,H,at,NB,walk,P,K,LMI,X,isRoad,HOUSE,ROOMS,goTo,beaten,SONGS,BGM,notes,bgmNote,get room(){return room},get ui(){return ui}};\n/* はじめる */');
+s=s.replace('/* はじめる */','window.__t={LMS,LMT,N,W,H,at,NB,walk,P,K,LMI,X,isRoad,HOUSE,ROOMS,goTo,beaten,SONGS,BGM,notes,bgmNote,get room(){return room},get ui(){return ui},get title(){return title},titleShow};\n/* はじめる */');
 fs.writeFileSync(tmp,s);
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1280,height:900}});
  const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
  await p.goto('file://'+path.resolve(tmp).replace(/\\/g,'/'));await p.waitForTimeout(1000);
  console.log('エラー:',errs.length?errs:'なし');
+ // タイトル画面: はじめに出ていて、押す前は歩けない。「ゲームを始める」・Enter・ゲーム機の A で始まる
+ {const tv=()=>p.evaluate(()=>__t.title&&!document.getElementById('title').hidden),pos=()=>p.evaluate(()=>__t.P.x+','+__t.P.y),r=[];
+  r.push('はじめに出ている '+(await tv()?'OK':'NG'));
+  const a=await pos();await p.keyboard.down('ArrowUp');await p.waitForTimeout(400);await p.keyboard.up('ArrowUp');r.push('押す前は歩けない '+(await pos()===a&&await tv()?'OK':'NG'));
+  for(const[how,f]of[['「ゲームを始める」',()=>p.click('#titleGo')],['Enter',()=>p.keyboard.press('Enter')],['ゲーム機の A',()=>p.click('#bA')]]){
+   await p.evaluate(()=>__t.titleShow());await f();await p.waitForTimeout(400);
+   r.push(how+'で始まる '+(await p.evaluate(()=>!__t.title&&document.getElementById('title').hidden&&document.getElementById('bA').textContent.includes('ズーム'))?'OK':'NG'))}
+  console.log('タイトル画面: '+r.join(' / '))}
  console.log(await p.evaluate(()=>document.getElementById('stat').textContent));
  console.log(await p.evaluate(()=>{const{LMS,LMT,N,W,at,NB,walk,P}=__t;const seen=new Uint8Array(N),q=[];const s=at(P.x,P.y);seen[s]=1;q.push(s);
   while(q.length){const i=q.pop(),x=i%W,y=(i-x)/W;for(const[dx,dy]of NB){const j=at(x+dx,y+dy);if(j>=0&&!seen[j]&&walk(j)){seen[j]=1;q.push(j)}}}
