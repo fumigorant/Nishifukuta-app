@@ -4,15 +4,16 @@
 // 点検すること: エラーが出ないか / 道がひとつながりか / 目じるしの位置（本物からのずれ）と、歩いて入れるか / 家が全部道に面しているか
 //              建物の中（歩ける所がつながっているか、入口・階段・出口で切り替わるか）
 //              先生との戦い（ぶつかると話しかけられるか、どのコマンドだけを使っても たおせるか、やめるで終われるか）
+//              音楽（曲の小節・パートの長さがそろっているか、音が大きすぎないか、「音を出す」で鳴って場所で曲が変わるか）
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const top=path.join(__dirname,'..','..');
 const html=process.argv[2]||['index.html','nishifukuda-map.html'].map(f=>path.join(top,f)).find(f=>fs.existsSync(f))||path.join(top,'index.html');
 const tmp=path.join(path.dirname(html),'_check_tmp.html');
 let s=fs.readFileSync(html,'utf8');
 if(!s.includes('/* はじめる */'))throw new Error('HTML の形がちがいます');
-s=s.replace('/* はじめる */','window.__t={LMS,LMT,N,W,H,at,NB,walk,P,K,LMI,X,isRoad,HOUSE,ROOMS,goTo,beaten,get room(){return room},get ui(){return ui}};\n/* はじめる */');
+s=s.replace('/* はじめる */','window.__t={LMS,LMT,N,W,H,at,NB,walk,P,K,LMI,X,isRoad,HOUSE,ROOMS,goTo,beaten,SONGS,BGM,notes,bgmNote,get room(){return room},get ui(){return ui}};\n/* はじめる */');
 fs.writeFileSync(tmp,s);
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1280,height:900}});
  const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
  await p.goto('file://'+path.resolve(tmp).replace(/\\/g,'/'));await p.waitForTimeout(1000);
  console.log('エラー:',errs.length?errs:'なし');
@@ -78,4 +79,20 @@ fs.writeFileSync(tmp,s);
   await p.evaluate(([x,y])=>__t.goTo(null,x,y,0),L);const m=await p.evaluate(()=>__t.beaten.size);bres.push(`校舎の外に出ると先生がもどる: ${n}人 → ${m}人 ${m===0?'OK':'NG'}`)}
  console.log(bres.join('\n'));
  console.log('エラー（先生と戦ったあと）:',errs.length?errs:'なし');
+ // 音楽: 曲のデータ（どの小節も8、lead・bass・drum の長さが同じ）と、音の大きさ（オフラインで1回分を鳴らして、いちばん大きい所が 1 より小さいか）
+ console.log(await p.evaluate(async()=>{const out=[];for(const[k,S]of Object.entries(__t.SONGS)){
+  const bars=S.lead.split('|').map(b=>__t.notes(b).reduce((a,x)=>a+x[1],0)),bass=S.bass?__t.notes(S.bass).reduce((a,x)=>a+x[1],0):S.roots.split(' ').reduce((a,r,i)=>a+S.bp[i%S.bp.length].reduce((x,y)=>x+y[1],0),0);
+  const okLen=bass===S.L&&(S.drum.length===0||S.drum.length===S.L)&&(!S.loop||bars.every(n=>n===8));
+  const spu=30/S.bpm,oc=new OfflineAudioContext(1,Math.ceil(44100*(S.L*spu+.5)),44100),o=oc.createGain();o.gain.value=.8;o.connect(oc.destination);
+  for(let u=0;u<S.L;u++)for(const e of S.ev[u])__t.bgmNote(oc,o,S,e,u*spu+.05,spu);const a=(await oc.startRendering()).getChannelData(0);let pk=0;for(const v of a)pk=Math.max(pk,Math.abs(v));
+  out.push(`曲「${S.name}」(${k}): ${(S.L*spu).toFixed(1)}秒${S.loop?'でくり返し':''}・長さ ${okLen?'OK':'NG'}・音の大きさのピーク ${pk.toFixed(2)} ${pk<1?'OK':'NG（割れる）'}`)}return out.join('\n')}));
+ {const st=()=>p.evaluate(()=>__t.BGM.song||'なし'),r=[];await p.evaluate(()=>__t.goTo(null,__t.P.x,__t.P.y,0));
+  r.push('はじめ '+await st());await p.click('#bS');await p.waitForTimeout(300);r.push('「音を出す」 '+await st());
+  await p.evaluate(()=>__t.goTo('school2',20,10,0,{x:0,y:0}));await p.waitForTimeout(200);r.push('校舎の中 '+await st());
+  const T=TL[TL.length-1],m0=await meet(T);await p.keyboard.press('z');await p.waitForTimeout(200);r.push('戦い '+await st());
+  for(let i=0;i<120&&await p.evaluate(()=>__t.ui&&!__t.ui.won);i++){await p.keyboard.press('z');await p.waitForTimeout(30)}r.push('勝ち '+await st());
+  for(let i=0;i<20&&await p.evaluate(()=>!!__t.ui);i++){await p.keyboard.press('z');await p.waitForTimeout(30)}await p.waitForTimeout(100);r.push('戦いのあと '+await st());
+  await p.click('#bS');await p.waitForTimeout(100);r.push('「音を消す」 '+await st());
+  console.log('音楽の切り替え: '+r.join(' → '))}
+ console.log('エラー（音楽のあと）:',errs.length?errs:'なし');
  await b.close();fs.unlinkSync(tmp)})();

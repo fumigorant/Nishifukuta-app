@@ -40,6 +40,12 @@ h2{font-size:20px;font-weight:400;margin:0 0 10px}
 .ab b{display:block;font-size:22px;font-weight:400}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .help{margin:12px 2px 0;color:#3b2410;font-size:14px}
+.sys{display:flex;justify-content:center;margin-top:14px}
+.sys button{font:inherit;font-size:15px;color:#f3efe6;background:#2a2d33;border:0;border-radius:999px;min-height:44px;padding:0 20px;box-shadow:0 4px 0 #15171a;cursor:pointer;display:flex;align-items:center;gap:8px}
+.sys button::before{content:'';width:10px;height:10px;border-radius:50%;background:#5b5f66;box-shadow:inset 0 1px 0 #0006}
+.sys button.on::before{background:#ffd23f;box-shadow:0 0 6px #ffd23f}
+.sys button:active{transform:translateY(3px);box-shadow:0 1px 0 #15171a}
+.sys button:disabled{opacity:.6;cursor:default}
 .side{display:grid;gap:18px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .ovb{position:relative;aspect-ratio:440/200;border-radius:8px;overflow:hidden;background:#cfc4a8;cursor:crosshair;touch-action:manipulation}
@@ -131,7 +137,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
           <button id="bA" aria-label="拡大・縮小"><b>A</b>ズーム</button>
         </div>
       </div>
-      <p class="help">十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は、校舎の入口から中に入れます。教室の先生にぶつかると話しかけられ、「戦う」をえらぶと戦いになります（十字キーでえらんで A・Z・Enter で決める、B・X でもどる。画面をタップでも進みます）。</p>
+      <div class="sys"><button type="button" id="bS">音を出す</button></div>
+      <p class="help">十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は、校舎の入口から中に入れます。教室の先生にぶつかると話しかけられ、「戦う」をえらぶと戦いになります（十字キーでえらんで A・Z・Enter で決める、B・X でもどる。画面をタップでも進みます）。「音を出す」を押すと音楽が鳴ります（M キーでも。もう一度押すと止まる）。</p>
     </div>
   </section>
   <aside class="side">
@@ -656,7 +663,7 @@ function tryStep(){if(ui)return;const d=held();if(d<0)return;P.dir=d;const nx=P.
 let last=0;
 function frame(ts){const dt=Math.min(64,ts-(last||ts));last=ts;
  if(P.t<1){P.t=Math.min(1,P.t+dt/(dash?75:150));if(P.t>=1){if(!checkWarp()){hud();drawOv();save()}tryStep()}}else tryStep();
- npcTick(dt,ts);render(ts);fade(ts);requestAnimationFrame(frame)}
+ npcTick(dt,ts);if(BGM.on){const w=bgmWant();if(w!==BGM.song)bgmPlay(w)}render(ts);fade(ts);requestAnimationFrame(frame)}
 /* マップの切り替え: 建物の入口・階段・出口に乗ったら、行き先のマップへ（切り替わったら、キーをはなすまで止まる） */
 function goTo(r,x,y,dir,wp){keys.clear();if(r===null)beaten.clear();room=r;if(wp)WP=wp;P.x=P.fx=x;P.y=P.fy=y;P.t=1;P.dir=dir;fadeAt=performance.now();hud();drawOv();save()}
 function checkWarp(){
@@ -689,7 +696,7 @@ function render(ts){if(room){renderRoom(ts);return}const z=zoom?8:16,cols=320/z,
 
 /* 入力 */
 const KM={ArrowDown:0,s:0,S:0,ArrowLeft:1,a:1,A:1,ArrowRight:2,d:2,D:2,ArrowUp:3,w:3,W:3};
-addEventListener('keydown',e=>{if(ui){uiKey(e);return}if(e.key in KM){keys.delete(KM[e.key]);keys.add(KM[e.key]);e.preventDefault();if(P.t>=1)tryStep()}else if(e.key==='Shift')dash=true;else if(e.key==='z'||e.key==='Z')toggleZoom()});
+addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){soundToggle();return}if(ui){uiKey(e);return}if(e.key in KM){keys.delete(KM[e.key]);keys.add(KM[e.key]);e.preventDefault();if(P.t>=1)tryStep()}else if(e.key==='Shift')dash=true;else if(e.key==='z'||e.key==='Z')toggleZoom()});
 addEventListener('keyup',e=>{if(ui&&e.key===' ')e.preventDefault();if(e.key in KM)keys.delete(KM[e.key]);else if(e.key==='Shift')dash=false});
 addEventListener('blur',()=>{keys.clear();dash=false});
 const hold=(el,on,off)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('on');on()});const up=()=>{el.classList.remove('on');off()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,up));el.addEventListener('contextmenu',e=>e.preventDefault())};
@@ -757,7 +764,7 @@ function pick(id){const n=ui.n;
  if(id==='no'){uiClose();return}if(id==='fight'){battle(n);return}if(id==='skill'){ui.last=3;skillMenu();return}if(id==='back'){menu();return}
  const c=CMDS.findIndex(c=>c[0]===id);if(c>=0)ui.last=c;
  const[ls,d]=ACT[id](n),q=[...ls,[`${n.name}に ${d}の ダメージ！`,()=>{ui.hp=Math.max(0,ui.hp-d);hit(btFace,'hit')}]];
- if(ui.hp-d<=0){q.push([`${n.name}を たおした！`,()=>hit(btFace,'gone')],`${n.name}「……今日は 自習に します」`,`${n.name}は 職員室に 帰っていった。`);say(q,()=>{beaten.add(n.id);uiClose();fadeAt=performance.now()});return}
+ if(ui.hp-d<=0){q.push([`${n.name}を たおした！`,()=>{hit(btFace,'gone');ui.won=true}],`${n.name}「……今日は 自習に します」`,`${n.name}は 職員室に 帰っていった。`);say(q,()=>{beaten.add(n.id);uiClose();fadeAt=performance.now()});return}
  const t=TAUNT[dice(0,TAUNT.length-1)],e=Math.min(dice(1,3),ui.me-1);
  q.push(t[0]==='「'?n.name+t:`${n.name}は ${t}`,[e>0?`${HERO_NAME}は ${e}の ダメージを うけた！`:`${HERO_NAME}は なんとか もちこたえた！`,()=>{ui.me-=e;hit(btEl,'ouch')}]);say(q,menu)}
 function hit(el,k){el.classList.remove(k);void el.offsetWidth;el.classList.add(k)}
@@ -780,6 +787,63 @@ function uiDraw(){if(!ui){uiEl.hidden=true;return}const b=ui.k==='battle',pk=ui.
  if(b){const r=ui.hp/ui.max;btName.textContent=ui.n.name;btBar.style.width=r*100+'%';btBar.style.background=r>.5?'#5cc46a':r>.25?'#f0b429':'#e5484d';btHp.textContent=`HP ${ui.hp} / ${ui.max}`;meHp.textContent=`HP ${ui.me} / ${ui.meMax}`}}
 uiCmds.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ui||ui.mode!=='pick')return;ui.sel=+b.dataset.i;pick(ui.opts[ui.sel][0])});
 uiEl.addEventListener('click',e=>{if(ui&&ui.mode==='msg'&&!e.target.closest('button'))uiOk()});
+
+/* 音楽（BGM）: 「音を出す」ボタン（か M キー）を押したときだけ鳴る。はじめは鳴らない（ユーザーの指示）。もう一度押すと止まる
+   曲はこのプログラムで作ったオリジナル（音楽のファイルは使っていない）。場所で曲が変わる: 外 town・小学校の中 school・戦い battle・勝ったとき win
+   1曲は lead（細い四角の波）・bass（三角の波）・drum（ノイズ）の3つ。長さの1は8分音符1つ分
+   lead・bass: 音名+オクターブ（c4 がまん中のド、# はシャープ）/長さ（書かなければ1）。r は休み。| は小節の区切り（1小節＝8。読みとばす）
+   roots: ベースの根音（半小節に1つ）。bp: 半小節ぶんのベースの形 [根音から何半音上か（null は休み）, 長さ]（2つあれば交互に使う）
+   drum: 1文字が8分音符1つ。k バスドラム・s スネア・h ハイハット・. なし */
+const SONGS={
+ town:{name:'西福田のまち',bpm:112,duty:.25,loop:true,
+  lead:'e5/2 g5 e5 d5/2 c5/2 | a4/2 c5 e5 a5/3 g5 | f5/2 e5 d5 c5/2 a4/2 | b4/2 d5/2 g5/4 | e5/2 g5 e5 d5/2 c5/2 | a4/2 c5 e5 a5/2 b5 c6 | d6/2 c6 a5 b5/2 g5/2 | c6/4 r/2 g5 a5 |'+
+   'a5/3 g5 f5/2 a5/2 | g5/3 f5 d5/2 b4/2 | e5/2 g5/2 b5/3 a5 | a5/4 e5/2 c5/2 | f5/2 a5/2 c6/2 a5/2 | b5/2 d6/2 b5/2 g5/2 | f5/2 e5 d5 a5/2 f5/2 | g5/2 r d5 g5 a5 b5/2',
+  roots:'c3 c3 a2 a2 f2 f2 g2 g2 c3 c3 a2 a2 d3 g2 c3 c3 f2 f2 g2 g2 e2 e2 a2 a2 f2 f2 g2 g2 d3 d3 g2 g2',bp:[[[0,2],[7,2]],[[12,2],[7,2]]],
+  drum:('khshkhsh'.repeat(7)+'khshkhss').repeat(2)},
+ school:{name:'ろうかを歩こう',bpm:100,duty:.125,loop:true,
+  lead:'d5 g5 b5 g5 a5/2 g5/2 | e5 g5 b5 g5 e5/2 r/2 | e5 g5 c6/2 b5 a5 g5/2 | f#5/2 a5/2 d5/4 | d5 g5 b5 g5 d6/2 b5/2 | c6 b5 a5 g5 e5/2 g5/2 | a5/2 c6/2 f#5/2 a5/2 | g5/4 r/4 |'+
+   'e5/2 e5 f#5 g5/2 e5/2 | f#5/2 f#5 g5 a5/2 f#5/2 | d5/2 f#5/2 b5/3 a5 | g5/2 e5/2 b4/4 | c5 e5 g5 c6 b5/2 g5/2 | a5 f#5 d5 f#5 a5/2 d6/2 | c6/2 b5 a5 e5/2 a5/2 | f#5/2 e5 f#5 a5/4',
+  roots:'g2 g2 e2 e2 c3 c3 d3 d3 g2 g2 e2 e2 a2 d3 g2 g2 c3 c3 d3 d3 b2 b2 e2 e2 c3 c3 d3 d3 a2 a2 d3 d3',bp:[[[0,1],[null,1],[7,1],[null,1]],[[12,1],[null,1],[7,1],[null,1]]],
+  drum:('k.h.s.hh'.repeat(7)+'k.h.sss.').repeat(2)},
+ battle:{name:'先生との戦い',bpm:160,duty:.25,loop:true,
+  lead:'a4 c5 e5 a5 g5 e5 c5 e5 | a5/3 g5 e5/2 c5/2 | f5 a5 c6 a5 f5 a5 c6/2 | b5/3 a5 g5/2 d5/2 | a4 c5 e5 a5 c6 a5 e5 a5 | b5/2 c6/2 b5 a5 g5 e5 | f5/2 a5/2 c6/2 d6/2 | e6/3 d6 b5/2 g#5/2 |'+
+   'd5 d5 f5 a5 d6/2 a5/2 | e5 e5 g5 b5 e6/2 b5/2 | c5 c5 f5 a5 c6/2 a5/2 | d5 d5 g5 b5 d6/2 b5/2 | a5/3 g5 f5/2 d5/2 | g#5/3 b5 e6/2 d6/2 | c6/2 a5 f5 c6/2 d6/2 | e6/2 b5/2 g#5/2 e5/2',
+  roots:'a2 a2 a2 a2 f2 f2 g2 g2 a2 a2 a2 a2 f2 f2 e2 e2 d2 d2 e2 e2 f2 f2 g2 g2 d2 d2 e2 e2 f2 f2 e2 e2',bp:[[[0,1],[12,1],[0,1],[12,1]]],
+  drum:('khskkhsh'.repeat(7)+'ksksssss').repeat(2)},
+ win:{name:'勝ったとき',bpm:150,duty:.25,loop:false,
+  lead:'c5 e5 g5 c6/3 | a5 f5 a5 c6/2 | b5 g5 b5 d6/2 | c6/6',bass:'c3/6 f2/5 g2/5 c3/6',drum:''}};
+const midi=n=>{const m=/^([a-g])(#|b)?(\d)$/.exec(n);if(!m)throw new Error('音名がちがう: '+n);return 12*(+m[3]+1)+{c:0,d:2,e:4,f:5,g:7,a:9,b:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+const notes=s=>s.split(/[\s|]+/).filter(Boolean).map(t=>{const[n,l]=t.split('/');return[n==='r'?null:midi(n),+(l||1)]});
+for(const S of Object.values(SONGS)){const lead=notes(S.lead),bass=S.bass?notes(S.bass):S.roots.split(' ').flatMap((r,i)=>S.bp[i%S.bp.length].map(([v,l])=>[v===null?null:midi(r)+v,l]));
+ S.L=lead.reduce((a,x)=>a+x[1],0);S.ev=Array.from({length:S.L},()=>[]);
+ for(const[k,tr]of[['lead',lead],['bass',bass]]){let u=0;for(const[m,l]of tr){if(m!==null&&u<S.L)S.ev[u].push([k,m,l]);u+=l}}
+ [...S.drum].forEach((c,u)=>{if(c!=='.'&&u<S.L)S.ev[u].push([c])})}
+const BGM={on:false,ctx:null,out:null,song:'',st:null,timer:0};
+function bgmNote(c,dest,S,e,t,spu){const k=e[0];
+ if(k==='lead'||k==='bass'){const o=c.createOscillator(),g=c.createGain(),d=e[2]*spu,v=k==='lead'?.1:.24;
+  if(k==='lead'){c._w=c._w||{};if(!c._w[S.duty]){const N=32,re=new Float32Array(N),im=new Float32Array(N);for(let i=1;i<N;i++)re[i]=2/(i*Math.PI)*Math.sin(i*Math.PI*S.duty);c._w[S.duty]=c.createPeriodicWave(re,im)}o.setPeriodicWave(c._w[S.duty])}else o.type='triangle';
+  o.frequency.value=440*2**((e[1]-69)/12);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.setTargetAtTime(v*(k==='lead'?.55:.8),t+.012,.12);g.gain.setTargetAtTime(0,t+Math.max(.02,d-.05),.02);
+  o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.2);return}
+ if(k==='k'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.2);return}
+ if(!c._n){c._n=c.createBuffer(1,c.sampleRate,c.sampleRate);const a=c._n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),sn=k==='s',d=sn?.12:.04;n.buffer=c._n;f.type='highpass';f.frequency.value=sn?1000:6500;
+ g.gain.setValueAtTime(sn?.2:.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(f);f.connect(g);g.connect(dest);n.start(t,Math.random()*.5);n.stop(t+d+.02)}
+function bgmTick(){const c=BGM.ctx,s=BGM.st;if(!c||!s)return;const S=SONGS[s.k],spu=30/S.bpm,now=c.currentTime;
+ if(s.t0+s.u*spu<now)s.t0=now+.03-s.u*spu;
+ while(s.t0+s.u*spu<now+.25){if(!S.loop&&s.u>=S.L)return;for(const e of S.ev[s.u%S.L])bgmNote(c,s.g,S,e,s.t0+s.u*spu,spu);s.u++}}
+function bgmPlay(k){const c=BGM.ctx;if(BGM.st){const g=BGM.st.g;g.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>g.disconnect(),700)}
+ BGM.song=k;BGM.st=null;if(!k)return;const g=c.createGain();g.connect(BGM.out);BGM.st={k,g,t0:c.currentTime+.08,u:0};bgmTick()}
+const bgmWant=()=>ui&&ui.k==='battle'?(ui.won?'win':'battle'):room?'school':'town';
+const bSEl=document.getElementById('bS');
+function soundToggle(){
+ if(!BGM.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){bSEl.textContent='音が出せません';bSEl.disabled=true;return}
+  try{BGM.ctx=new AC()}catch(err){bSEl.textContent='音が出せません';bSEl.disabled=true;return}BGM.out=BGM.ctx.createGain();BGM.out.gain.value=.8;BGM.out.connect(BGM.ctx.destination)}
+ BGM.on=!BGM.on;bSEl.classList.toggle('on',BGM.on);bSEl.textContent=BGM.on?'音を消す':'音を出す';
+ if(BGM.on){const r=BGM.ctx.resume();if(r&&r.catch)r.catch(()=>{});clearInterval(BGM.timer);BGM.timer=setInterval(bgmTick,60);bgmPlay(bgmWant())}
+ else{clearInterval(BGM.timer);bgmPlay('');setTimeout(()=>{if(!BGM.on&&BGM.ctx.suspend)BGM.ctx.suspend().catch(()=>{})},400)}}
+bSEl.addEventListener('click',soundToggle);
+document.addEventListener('visibilitychange',()=>{if(!BGM.ctx||!BGM.on)return;const r=document.hidden?BGM.ctx.suspend():BGM.ctx.resume();if(r&&r.catch)r.catch(()=>{})});
 
 /* はじめる */
 function start(d){let s=d&&Number.isInteger(d.x)?d:null;if(!s){try{s=JSON.parse(localStorage.getItem('nf-west-pos4')||'null')}catch(e){}}
