@@ -109,8 +109,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .roll-in{position:absolute;left:0;right:0;top:0;padding:0 8%}
 .roll-in h3{margin:2.4em 0 .3em;font-weight:400;font-size:.85em;letter-spacing:.2em;color:#ffd29e}
 .roll-in p{margin:.1em 0}
-.roll-in .roll-title{margin:0;font-size:2.6em;line-height:1.1;letter-spacing:.06em;text-shadow:.05em .05em 0 #d76f17}
-.roll-in .roll-title small{display:block;font-size:.4em;letter-spacing:.35em;color:#ffd29e;text-shadow:none}
+.roll-in .roll-title{margin:0;font-size:2.2em;line-height:1.1;letter-spacing:.06em;text-shadow:.05em .05em 0 #d76f17}
+.roll-in .roll-title small{display:block;margin-top:.4em;font-size:.4em;letter-spacing:.12em;color:#ffd29e;text-shadow:none}
 .roll-in .roll-note{color:#aab1b8;font-size:.85em}
 .roll-in .roll-thx{margin:3em 0 0;font-size:1.3em}
 .roll-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6em}
@@ -123,8 +123,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .title{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9%;padding:4% 6%;text-align:center;color:#fff;font-size:clamp(12px,3.4cqw,17px);background:linear-gradient(#0d0f12eb,#0d0f12b8 48%,#0d0f12eb);transition:opacity .3s}
 .title[hidden]{display:none}
 .title.out{opacity:0;pointer-events:none}
-.title-name{margin:0;font-weight:400;font-size:15cqw;line-height:1;letter-spacing:.06em;text-shadow:.05em .05em 0 #d76f17,.1em .1em 0 #14171b}
-.title-name small{display:block;margin-top:.5em;font-size:.26em;letter-spacing:.35em;color:#ffd29e;text-shadow:0 2px 0 #14171b}
+.title-name{margin:0;font-weight:400;font-size:11cqw;line-height:1.1;letter-spacing:.04em;text-shadow:.05em .05em 0 #d76f17,.1em .1em 0 #14171b}
+.title-name small{display:block;margin-top:.7em;font-size:.3em;letter-spacing:.12em;color:#ffd29e;text-shadow:0 2px 0 #14171b}
 .title-go{font:inherit;font-size:1.35em;color:#fff;background:#14171b;border:3px solid #f3efe6;border-radius:8px;box-shadow:0 0 0 2px #14171b,0 4px 0 2px #14171b;padding:.45em 1.4em .45em 1.9em;min-height:44px;cursor:pointer;position:relative}
 .title-go::before{content:'▶';position:absolute;left:.6em;color:var(--acc);animation:blink 1s steps(2) infinite}
 .title-go:hover{background:#2a2d33}
@@ -156,7 +156,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
           </div>
         </div>
         <div class="title" id="title">
-          <h2 class="title-name">西福田<small>RPG</small></h2>
+          <h2 class="title-name">れいやの伝説<small>〜ブラザー　オブ　ニムシュン〜</small></h2>
           <button type="button" class="title-go" id="titleGo">ゲームを始める</button>
         </div>
         <div class="roll" id="roll" hidden>
@@ -727,9 +727,10 @@ function portrait(p){const c=C(32,32),g=c.getContext('2d'),S='#f3c6a0',D='#2a1f1
  if(p.gl){R(g,p.gl,9,12,1,1);R(g,p.gl,22,12,1,1)}
  R(g,'#dba27e',15,16,2,1);R(g,'#8a3b2e',14,18,4,1);R(g,'#8a3b2e',13,19,1,1);R(g,'#8a3b2e',18,19,1,1);
  return c}
-/* 大きな家の人（ユーザーの指示:「大きな家に入るとなんか人がいて、そいつ倒すとエンドロールにしてタイトル戻る」。人は仮、コマンドは先生と同じ）
+/* 大きな家の人＝ラスボス（ユーザーの指示:「大きな家に入るとなんか人がいて、そいつ倒すとエンドロールにしてタイトル戻る」。コマンドは先生と同じ）
+   名前は「にむしゅん」（ユーザーが決めた）。見た目（pal）はまだ仮（「ワルイージの姿」と言われたが、ほかのゲームのキャラクターは使えないので相談中）
    x,y: 立つ場所（1階のろうか、玄関の3マス先）。動かずに玄関のほうを向いている。たおすとエンドロール（rollStart） */
-const BOSSES={house1:[{cls:'大きな家',name:'なぞの人',hp:15,x:10,y:9,line:'……よく 来たな。 待っていたぞ。',place:'家',bg:'home',
+const BOSSES={house1:[{cls:'大きな家',name:'にむしゅん',hp:15,x:10,y:9,line:'……よく 来たな。 待っていたぞ。',place:'家',bg:'home',
  pal:{j:'#2d2a3a',h:'#cfd3d8',lg:'#1d1f24',tie:'#c8392b',gl:'#14171b',sun:1},
  taunt:['「ここは わたしの 家だ！」','クッションを 投げてきた！','「くつを ぬぎなさい！」','テレビの リモコンを 投げてきた！'],
  win:n=>[`${n.name}「……まいった。 きみの 勝ちだ。」`,`${n.name}は すうっと 消えていった……。`]}]};
@@ -855,7 +856,7 @@ ov.addEventListener('click',e=>{const r=ov.getBoundingClientRect();warpIdx(neare
 document.fonts&&document.fonts.ready.then(drawOv);
 
 /* 会話と戦い: 先生にぶつかる → 話しかけられる（戦う／やめる） → 戦い
-   大きな家の なぞの人（BOSSES。人は仮）も同じ戦い・同じコマンド。せりふ（taunt・win）と背景（bg:'home'）だけちがう。たおすとエンドロール（rollStart）
+   大きな家の ラスボス にむしゅん（BOSSES。見た目は仮）も同じ戦い・同じコマンド。せりふ（taunt・win）と背景（bg:'home'）だけちがう。たおすとエンドロール（rollStart）
    コマンド: 先生の言うことを聞く・反抗する・逃げ出す・特殊スキル（叫ぶ・チャイムのまね・黒板をひっかく）
    どのコマンドでも先生に 2〜6 のダメージが入るので、どれをえらんでも かならず たおせる（ユーザーの指示）
    主人公の名前は HERO_NAME（いまは「れいや」。ユーザーが「一旦」と決めた名前）
