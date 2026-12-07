@@ -20,7 +20,7 @@ import json,shutil
 html=sys.argv[1] if len(sys.argv)>1 else next((os.path.join(ROOT,f) for f in('index.html','nishifukuda-map.html') if os.path.exists(os.path.join(ROOT,f))),os.path.join(ROOT,'index.html'))
 G=json.load(open('grid_final.json'))
 J=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
-order=['school','kinder','hoiku','temple','shrine','store','gas','shop','bus','conbini','post','fire','kodomo','nogyo']
+order=['school','kinder','hoiku','temple','shrine','store','gas','shop','bus','conbini','post','fire','kodomo','nogyo','bighouse']  # bighouse（本物にはない家）は最後に置く
 PLACE=sorted(G['PLACE'],key=lambda r:(order.index(r[0]),r[1]))
 s=open(html).read();L=s.split('\n');c=0
 for i,l in enumerate(L):

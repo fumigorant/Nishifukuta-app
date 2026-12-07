@@ -48,7 +48,7 @@ def draw(X0,Y0,X1,Y1,Z,out,names):
     if names:
         for n in G['NAMES']:
             x,y=(n['x']-X0)*Z,(n['y']-Y0)*Z;d.ellipse([x-4,y-4,x+4,y+4],fill=(200,0,150))
-        for t,x,y,*_ in G['PLACE']:
+        for t,x,y,*_ in [r for r in G['PLACE'] if not (len(r)>4 and '本物にはない' in r[4])]:  # 本物にはない建物は描かない
             x,y=(x-X0)*Z,(y-Y0)*Z;d.rectangle([x-3,y-3,x+3,y+3],outline=(200,0,150),width=2)
     # 20マスごとの目もり
     for gx in range((X0//20+1)*20,X1,20):d.line([((gx-X0)*Z,0),((gx-X0)*Z,4*Z//2)],fill=(0,0,0),width=1)

@@ -138,7 +138,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
         </div>
       </div>
       <div class="sys"><button type="button" id="bS">音を出す</button></div>
-      <p class="help">十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は、校舎の入口から中に入れます。教室の先生にぶつかると話しかけられ、「戦う」をえらぶと戦いになります（十字キーでえらんで A・Z・Enter で決める、B・X でもどる。画面をタップでも進みます）。「音を出す」を押すと音楽が鳴ります（M キーでも。もう一度押すと止まる）。</p>
+      <p class="help">十字キーか矢印キー・WASDで歩く。Bを押しながら（Shift）で走る、A（Z）で拡大・縮小。西福田小学校は校舎の入口から、大きな家は玄関から、中に入れます。教室の先生にぶつかると話しかけられ、「戦う」をえらぶと戦いになります（十字キーでえらんで A・Z・Enter で決める、B・X でもどる。画面をタップでも進みます）。「音を出す」を押すと音楽が鳴ります（M キーでも。もう一度押すと止まる）。</p>
     </div>
   </section>
   <aside class="side">
@@ -226,9 +226,11 @@ const LMT={
  gas:{name:'ガソリンスタンド',w:10,h:7,door:[4,5],front:'up',in:'給油スペース',ov:'#2f6fb4',ovw:'#d3cfc6',icon:[16,0,128],top:[16,0,128,28],
   over:g=>{R(g,'rgba(0,0,0,.18)',18,26,124,3);R(g,'#3b3f45',16,0,128,26);R(g,'#f6f6f2',17,1,126,18);R(g,'#2f6fb4',17,19,126,6);R(g,'#e5484d',17,21,126,1)},
   walk:(x,y)=>y<=3&&!((x===2||x===3||x===6||x===7)&&(y===2||y===3))&&!(x===9&&y<=1)},
- bus:{name:'バス停',w:3,h:2,door:[1],in:'前',ov:'#2f6fb4',ovw:'#2f6fb4',icon:[0,0,48],noLabel:true,walk:()=>false}};
+ bus:{name:'バス停',w:3,h:2,door:[1],in:'前',ov:'#2f6fb4',ovw:'#2f6fb4',icon:[0,0,48],noLabel:true,walk:()=>false},
+ /* 大きな家: 本物にはない（ユーザーの指示でゲーム用に建てた）。門 (4,6)(5,6) から庭に入り、玄関の戸 (4,4)(5,4) から中へ */
+ bighouse:{name:'大きな家',w:10,h:7,door:[4,5],in:'庭',ov:'#4a5560',ovw:'#d8d0bd',icon:[24,0,112],enter:{tiles:[[4,4],[5,4]],room:'house1',at:[[10,13],[11,13]]},walk:(x,y)=>(y===5&&x>=1&&x<=8)||((y===4||y===6)&&(x===4||x===5))}};
 LMT.hoiku={...LMT.kinder,name:'保育園'};
-const PLACE=[["school",234,73,"西福田小学校"],["kinder",190,57,"西福田幼稚園"],["hoiku",183,189,"名古屋市南陽第三保育園","保育園"],["temple",194,133,"浄恩寺"],["temple",248,163,"了誓寺"],["shrine",156,176,"神明社"],["shrine",198,136,"神明社"],["shrine",331,142,"熱田社"],["store",84,118,"服部家具センター","家具店"],["gas",22,118,"三井石油","ガソリンスタンド"],["shop",84,100,"なかむら","食べ物屋"],["shop",95,119,"フジヤ","飲み屋"],["bus",76,109,"河合小橋","バス停"],["conbini",171,116,"セブン-イレブン"],["conbini",284,105,"ファミリーマート"],["conbini",428,118,"ファミリーマート"],["post",404,116,"名古屋福田郵便局"],["fire",431,107,"港消防署 南陽出張所"],["kodomo",380,8,"とだがわこどもランド"],["nogyo",411,32,"農業文化園"]];
+const PLACE=[["school",234,73,"西福田小学校"],["kinder",190,57,"西福田幼稚園"],["hoiku",183,189,"名古屋市南陽第三保育園","保育園"],["temple",194,133,"浄恩寺"],["temple",248,163,"了誓寺"],["shrine",156,176,"神明社"],["shrine",198,136,"神明社"],["shrine",331,142,"熱田社"],["store",84,118,"服部家具センター","家具店"],["gas",22,118,"三井石油","ガソリンスタンド"],["shop",84,100,"なかむら","食べ物屋"],["shop",95,119,"フジヤ","飲み屋"],["bus",76,109,"河合小橋","バス停"],["conbini",171,116,"セブン-イレブン"],["conbini",284,105,"ファミリーマート"],["conbini",428,118,"ファミリーマート"],["post",404,116,"名古屋福田郵便局"],["fire",431,107,"港消防署 南陽出張所"],["kodomo",380,8,"とだがわこどもランド"],["nogyo",411,32,"農業文化園"],["bighouse",15,74,"大きな家","家（本物にはない）"]];
 const LMI=new Int16Array(N).fill(-1),LMS=[];
 /* 入り口の前から、いちばん近い道まで空き地に小道を引く（小道のマスを返す。だめなら null） */
 const pathTo=(T,x0,y0)=>{const fy=T.front==='up'?y0-1:y0+T.h,st=T.door.map(dx=>at(x0+dx,fy));
@@ -436,6 +438,18 @@ const DRAW={
   R(g,'#3b3f45',cx-13,88,26,21);R(g,'#cfeefc',cx-12,89,24,20);R(g,'#3b3f45',cx,89,1,20);R(g,'rgba(0,0,0,.18)',16,110,bw,3);
   const gx=w-96;R(g,'#3b3f45',gx,16,80,93);R(g,'#5f7f9a',gx+1,17,78,40);R(g,'#7899b3',gx+1,17,78,12);R(g,'#e9e3d3',gx+1,57,78,51);R(g,'#9fcbe6',gx+5,62,70,6);R(g,'#3b3f45',gx+27,80,26,28);R(g,'#8a6a4a',gx+28,81,24,27);R(g,'rgba(0,0,0,.18)',gx,109,80,3);
   const d0=LMT.school.door[0]*16,d1=(LMT.school.door[1]+1)*16,F='#7d858c';R(g,F,0,0,w,2);R(g,F,0,0,2,h);R(g,F,w-2,0,2,h);R(g,F,0,h-2,d0,2);R(g,F,d1,h-2,w-d1,2);R(g,'#5b6168',d0-4,h-18,5,18);R(g,'#5b6168',d1-1,h-18,5,18);R(g,'#efe8d8',d1+6,h-15,16,9);R(g,'#3b3f45',d1+8,h-12,12,1)},
+ bighouse(g,w,h){R(g,'#86c06a',0,0,w,h);const r=rnd(13);for(let k=0;k<90;k++)R(g,'#76b05a',Math.floor(r()*w),Math.floor(r()*h),2,1);
+  for(const y of[2,30,58]){bigTree(g,0,y);bigTree(g,144,y)}
+  R(g,'#d8d0bd',16,82,128,12);for(let x=18;x<142;x+=7)R(g,'#c7bea8',x,84+((x>>3)&1)*5,3,2);for(let y=96;y<112;y+=6)R(g,'#bdb6a6',67,y,26,4);
+  R(g,'rgba(0,0,0,.22)',14,78,132,4);R(g,'#3b3f45',16,44,128,35);R(g,'#efe6d2',17,45,126,33);R(g,'#ddd1b6',17,74,126,4);
+  for(const x of[24,108]){R(g,'#3b3f45',x,52,28,18);R(g,'#9fcbe6',x+1,53,26,16);R(g,'#e6f4fc',x+1,53,6,4);R(g,'#3b3f45',x+14,53,1,16)}
+  R(g,'#3b3f45',62,52,36,28);R(g,'#8a5a32',63,53,34,27);for(let x=66;x<96;x+=5)R(g,'#6b4226',x,53,1,27);R(g,'#cfe6f2',64,56,32,5);R(g,'#3b3f45',80,53,1,27);R(g,'#c9a46a',77,66,2,4);R(g,'#c9a46a',82,66,2,4);
+  g.fillStyle='#2f353c';g.beginPath();g.moveTo(8,48);g.lineTo(152,48);g.lineTo(136,4);g.lineTo(24,4);g.closePath();g.fill();
+  g.fillStyle='#4a5560';g.beginPath();g.moveTo(12,46);g.lineTo(148,46);g.lineTo(134,6);g.lineTo(26,6);g.closePath();g.fill();
+  for(let y=10;y<46;y+=4){const d=(y-6)*14/40;R(g,'#3e4750',Math.round(26-d),y,Math.round(108+2*d),1)}R(g,'#2f353c',24,1,112,6);R(g,'#66727d',26,2,108,1);
+  R(g,'rgba(0,0,0,.2)',56,52,48,2);R(g,'#2f353c',54,44,52,8);R(g,'#5a6672',55,45,50,4);
+  const wl=(x,ww)=>{R(g,'#8f8b82',x,98,ww,3);R(g,'#c9c5ba',x,101,ww,10);for(let k=x;k<x+ww;k+=8)R(g,'#b3afa4',k,101,1,10);R(g,'#b3afa4',x,106,ww,1);R(g,'rgba(0,0,0,.18)',x,111,ww,1)};
+  wl(0,58);wl(102,58);R(g,'#6b6760',58,93,7,18);R(g,'#8f8b82',59,94,5,3);R(g,'#6b6760',95,93,7,18);R(g,'#8f8b82',96,94,5,3);R(g,'#efe8d8',59,100,5,7);R(g,'#5b5f66',60,102,3,1);R(g,'#c8392b',96,100,5,5)},
  shrine(g,w,h){R(g,'#d8ceb6',0,0,w,h);const r=rnd(7);for(let k=0;k<120;k++)R(g,'#c6bb9f',Math.floor(r()*w),Math.floor(r()*h),1,1);
   for(let k=0;k<5;k++)R(g,'#bdb6a6',66,82+k*16,28,12);
   for(let x=0;x<10;x++)bigTree(g,x*16,2);for(let y=1;y<9;y++){bigTree(g,0,y*16+2);bigTree(g,144,y*16+2)}
@@ -449,15 +463,17 @@ DRAW.hoiku=DRAW.kinder;
 const lmTop=t=>{const k=t+':top';if(!lmCache[k]){const T=LMT[t],c=C(T.w*16,T.h*16);T.over(c.getContext('2d'));lmCache[k]=c}return lmCache[k]};
 const lmImg=t=>{if(!lmCache[t]){const T=LMT[t],c=C(T.w*16,T.h*16);DRAW[t](c.getContext('2d'),T.w*16,T.h*16);lmCache[t]=c}return lmCache[t]};
 
-/* 建物の中: 入口から入ると、その建物の中のマップに切り替わる（いまは西福田小学校の1階・2階）
-   地図は1文字が1マス。間取りはゲーム用で、本物ではない（ユーザーが「適当でいい」と言った）
-   歩ける: . 板の床  , 廊下の床  _ トイレの床  m すのこ  D 戸口  S 上り階段  s 下り階段  E 出口
+/* 建物の中: 入口から入ると、その建物の中のマップに切り替わる（いまは西福田小学校の1階・2階と、大きな家の1階・2階）
+   地図は1文字が1マス。間取りはゲーム用で、本物ではない（ユーザーが「適当でいい」「普通の家でいい」と言った）
+   歩ける: . 板の床  , 廊下の床  _ トイレ・お風呂の床  m すのこ  t たたみ  G 玄関・ベランダの石の床  D 戸口  S 上り階段  s 下り階段（横に上る）  ^ 上り階段  v 下り階段（上に上る）  E 出口
    壁: # 壁  w 窓  B 黒板  n 教室の札
-   物（歩けない）: d 机といす  T 教卓  L げた箱  O 事務机  K 本だな  b c ベッド（頭・足）  P 植木  M ピアノ  a テーブル  u トイレの個室  W 手洗い場  k 段ボール */
-const ROOM_WALL='#wBn',ROOM_WALK='.,_mDSsE';
-const FLOOR_OF={d:'.',T:'.',O:'.',K:'.',a:'.',M:'.',P:'.',b:',',c:',',k:',',L:',',W:',',u:'_'};
+   物（歩けない）: d 机といす  T 教卓  L げた箱  O 事務机  K 本だな  b c ベッド（頭・足）  P 植木  M ピアノ  a テーブル  u トイレの個室  W 手洗い場  k 段ボール
+     家の物: V テレビ  f ソファ  F 冷蔵庫  C 台所の台  U 流し  Q コンロ（C U Q はつながった1つの台）  x お風呂  y トイレ  z 洗たく機  j ちゃぶ台  h 押し入れ・クローゼット
+   物の下の床は、となりの床と同じにする（となりに床がなければ FLOOR_OF）。bgm はその部屋で鳴らす曲（SONGS） */
+const ROOM_WALL='#wBn',ROOM_WALK='.,_mtGDSsE^v',ROOM_FLOOR='.,_mtG',ROOM_FAM={U:'C',Q:'C'};
+const FLOOR_OF={d:'.',T:'.',O:'.',K:'.',a:'.',M:'.',P:'.',b:',',c:',',k:',',L:',',W:',',u:'_',V:'.',f:'.',F:'.',C:'.',U:'.',Q:'.',x:'_',y:'_',z:'_',j:'t',h:'t'};
 const ROOMS={
- school1:{name:'1階',full:'西福田小学校 1階',lm:'school',
+ school1:{name:'1階',full:'西福田小学校 1階',lm:'school',bgm:'school',
   map:[
    '####wwBBBBBww#wwBBBBBww#wwBBBBBww#wwBBBBBww#',
    '####.........#.........#.........#.........#',
@@ -483,7 +499,7 @@ const ROOMS={
   zones:[['階段',1,9,2,11],['1年1組',4,1,12,7],['1年2組',14,1,22,7],['2年1組',24,1,32,7],['2年2組',34,1,42,7],['廊下',1,8,42,11],
    ['職員室',1,12,10,19],['保健室',12,12,18,19],['昇降口',20,12,29,20],['トイレ',31,12,36,19],['校長室',38,12,42,19]],
   warps:{S:{to:'school2',x:3,y:10,dir:2},E:{out:true}}},
- school2:{name:'2階',full:'西福田小学校 2階',lm:'school',
+ school2:{name:'2階',full:'西福田小学校 2階',lm:'school',bgm:'school',
   map:[
    '####wwBBBBBww#wwBBBBBww#wwBBBBBww#wwBBBBBww#',
    '####.........#.........#.........#.........#',
@@ -508,7 +524,45 @@ const ROOMS={
    '############################################'],
   zones:[['階段',1,9,2,11],['3年1組',4,1,12,7],['4年1組',14,1,22,7],['5年1組',24,1,32,7],['6年1組',34,1,42,7],['廊下',1,8,42,11],
    ['図書室',1,12,13,19],['音楽室',15,12,28,19],['トイレ',30,12,36,19],['倉庫',38,12,42,19]],
-  warps:{s:{to:'school1',x:3,y:10,dir:2}}}};
+  warps:{s:{to:'school1',x:3,y:10,dir:2}}},
+ house1:{name:'1階',full:'大きな家 1階',lm:'bighouse',bgm:'home',
+  map:[
+   '##ww##ww#######ww##ww###',
+   '#P..VV..K#^^#FCUCQC...K#',
+   '#.......K#^^#..........#',
+   '#...aa...#......aaa....#',
+   '#..ffff.....#...aaa....#',
+   '#........#..#..........#',
+   '#P.......#..#.........P#',
+   '######.###..############',
+   '#hhhttttt#..#W_z__#_xxx#',
+   '#tttttttt#..________xxx#',
+   '#tttjjttt...#_____#____#',
+   '#tttjjttt#..#_____######',
+   '#ttttttttLGG#_________y#',
+   '#ttttttttLGG#_____#____#',
+   '##########EE############'],
+  zones:[['階段',10,1,11,2],['ろうか',10,3,11,11],['玄関',10,12,11,13],['リビング',1,1,9,6],['台所',12,1,22,6],['和室',1,7,9,13],['洗面所',12,8,17,13],['お風呂',18,8,22,10],['トイレ',18,11,22,13]],
+  warps:{'^':{to:'house2',x:10,y:3,dir:0},E:{out:true}}},
+ house2:{name:'2階',full:'大きな家 2階',lm:'bighouse',bgm:'home',
+  map:[
+   '##ww##ww#######ww##ww###',
+   '#b...O..K#vv#..b.b....h#',
+   '#c......K#vv#..c.c....h#',
+   '#........#............h#',
+   '#...........#..........#',
+   '#........#..#..........#',
+   '#P.....k.#..#P.........#',
+   '##########..########.###',
+   '#KKK.....#..#__y#PGGGGP#',
+   '#K.......#..____#GGGGGG#',
+   '#K...O......#___#GGGGGG#',
+   '#........#..#####GGGGGG#',
+   '#........#.....k#GGGGGG#',
+   '#.......P#..#k.k#GGGGGP#',
+   '########################'],
+  zones:[['階段',10,1,11,2],['ろうか',10,3,11,13],['子ども部屋',1,1,9,6],['寝室',12,1,22,7],['書斎',1,7,9,13],['トイレ',12,8,15,10],['物置',12,11,15,13],['ベランダ',16,8,22,13]],
+  warps:{v:{to:'house1',x:10,y:3,dir:0}}}};
 for(const R0 of Object.values(ROOMS)){const M=R0.map;R0.H=M.length;R0.W=M[0].length;
  R0.at=(x,y)=>x<0||y<0||x>=R0.W||y>=R0.H?' ':M[y][x];R0.walk=(x,y)=>ROOM_WALK.includes(R0.at(x,y));
  R0.zone=(x,y)=>{const z=R0.zones.find(([n,a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d);return z?z[0]:''};
@@ -516,12 +570,15 @@ for(const R0 of Object.values(ROOMS)){const M=R0.map;R0.H=M.length;R0.W=M[0].len
  R0.keys=[];for(let y=0;y<R0.H;y++)for(let x=0;x<R0.W;x++){const ch=M[y][x],nb=NB.map(([dx,dy])=>R0.at(x+dx,y+dy));let m=0;
   if(isW(ch)){if(flo(nb[2]))m=16|(ch==='B'?nb.reduce((a,c,k)=>c!=='B'?a|1<<k:a,0):0);else m=nb.reduce((a,c,k)=>flo(c)?a|1<<k:a,0)}
   else if(ch==='S'||ch==='s')m=(isW(nb[0])?1:0)|(isW(nb[2])?4:0);
-  else m=nb.reduce((a,c,k)=>c!==ch?a|1<<k:a,0);
-  R0.keys.push(ch+m+':'+((x*7+y*3)&7))}}
+  else{const f=c=>ROOM_FAM[c]||c;m=nb.reduce((a,c,k)=>f(c)!==f(ch)?a|1<<k:a,0)}
+  let fl='';if(!ROOM_WALK.includes(ch)&&!isW(ch)){for(const c of[nb[2],nb[3],nb[1],nb[0]])if(ROOM_FLOOR.includes(c)){fl=c;break}fl=fl||FLOOR_OF[ch]||'.'}
+  R0.keys.push(ch+m+':'+((x*7+y*3)&7)+':'+fl)}}
 function rFloor(g,f,v){
  if(f===','){R(g,'#d3dbd2',0,0,16,16);R(g,'#dfe6de',0,0,16,1);R(g,'#c2cbc1',0,15,16,1);R(g,'#c2cbc1',15,0,1,16)}
  else if(f==='_'){R(g,'#e6eef2',0,0,16,16);for(let k=0;k<16;k+=4){R(g,'#cbd7de',k,0,1,16);R(g,'#cbd7de',0,k,16,1)}}
  else if(f==='m'){R(g,'#b98b57',0,0,16,16);for(let k=1;k<16;k+=3)R(g,'#8f6a40',0,k,16,1)}
+ else if(f==='t'){R(g,'#c8c27e',0,0,16,16);for(let y=1;y<16;y+=2)R(g,'#bdb672',0,y,16,1);if(v&1)R(g,'#5a5a34',0,0,16,1);if(v&2)R(g,'#5a5a34',0,0,1,16)}
+ else if(f==='G'){R(g,'#a9a294',0,0,16,16);R(g,'#bab3a5',0,0,16,1);R(g,'#958e80',0,7,16,1);R(g,'#958e80',0,15,16,1);R(g,'#958e80',v&1?4:11,0,1,7);R(g,'#958e80',v&2?7:13,8,1,7)}
  else{R(g,'#c9a06b',0,0,16,16);R(g,'#d4ad79',0,0,16,1);for(let k=3;k<16;k+=4)R(g,'#b48a58',0,k,16,1);for(let r=0;r<4;r++)R(g,'#b48a58',(v*5+r*7)&15,r*4,1,3)}}
 function rWall(g,ch,m){
  if(!(m&16)){R(g,'#4a4139',0,0,16,16);R(g,'#574d44',1,1,14,14);if(m&1)R(g,'#6e6359',0,0,16,1);if(m&8)R(g,'#6e6359',0,0,1,16);if(m&2)R(g,'#3a322b',15,0,1,16);if(m&4)R(g,'#3a322b',0,15,16,1);return}
@@ -543,14 +600,28 @@ const FUR={
  a(g,m,v){slab(g,m,'#8a6a4a','#d9b77d','#e8cc98',2,13);if(v===3)R(g,'#3f6ea8',5,5,5,4);if(v===6)R(g,'#fbfaf6',8,7,4,3)},
  u(g){R(g,'#9fb3c2',0,0,16,16);R(g,'#c9d9e6',1,0,14,15);R(g,'#7fb2d9',3,2,10,12);R(g,'#5f93bd',3,2,10,1);R(g,'#3b3f45',10,8,2,2);R(g,'rgba(0,0,0,.15)',0,15,16,1)},
  W(g){R(g,'#8d949a',0,0,16,11);R(g,'#d6dadd',0,0,16,10);R(g,'#fbfaf6',3,2,10,6);R(g,'#c9d3da',4,3,8,4);R(g,'#8d949a',7,0,2,3);R(g,'rgba(0,0,0,.15)',0,11,16,2)},
+ V(g,m){const a=m&8?2:0,b=m&2?14:16;R(g,'rgba(0,0,0,.16)',m&8?1:0,14,(m&2?15:16)-(m&8?1:0),2);R(g,'#5a3b24',m&8?1:0,9,(m&2?15:16)-(m&8?1:0),5);R(g,'#8a6a4a',m&8?2:0,10,(m&2?14:16)-(m&8?2:0),3);
+  R(g,'#16181b',a,1,b-a,9);R(g,'#2f4f7a',a+(m&8?1:0),2,b-a-(m&8?1:0)-(m&2?1:0),6);R(g,'#5d86b8',a+(m&8?1:0),2,b-a-(m&8?1:0)-(m&2?1:0),1)},
+ f(g,m){const a=m&8?1:0,b=m&2?15:16,i=m&8?4:0,j=m&2?12:16;R(g,'rgba(0,0,0,.16)',a,14,b-a,2);R(g,'#7a2f28',a,2,b-a,12);R(g,'#c0574a',i,3,j-i,7);R(g,'#d0705f',i,3,j-i,1);R(g,'#9a3f35',a,10,b-a,4);if(!(m&8))R(g,'#a84a3e',0,3,1,7)},
+ F(g){R(g,'rgba(0,0,0,.18)',1,14,15,2);R(g,'#8d949a',1,0,14,15);R(g,'#f4f6f7',2,1,12,13);R(g,'#d6dadd',2,6,12,1);R(g,'#8d949a',11,2,1,3);R(g,'#8d949a',11,8,1,4)},
+ C(g,m){const a=m&8?1:0,b=m&2?15:16,i=m&8?2:0,j=m&2?14:16;R(g,'#5b6168',a,0,b-a,11);R(g,'#d9dcdf',i,0,j-i,10);R(g,'#7a5a3a',a,11,b-a,4);R(g,'#94714c',a,11,b-a,1);R(g,'rgba(0,0,0,.16)',a,15,b-a,1)},
+ U(g,m){FUR.C(g,m);R(g,'#8d949a',3,2,10,7);R(g,'#c9d3da',4,3,8,5);R(g,'#8d949a',7,0,2,3)},
+ Q(g,m){FUR.C(g,m);for(const x of[2,9]){R(g,'#2a2d33',x,2,5,5);R(g,'#5b6168',x+1,3,3,3);R(g,'#2a2d33',x+2,4,1,1)}R(g,'#2a2d33',4,12,2,2);R(g,'#2a2d33',10,12,2,2)},
+ x(g,m){slab(g,m,'#8d949a','#f4f6f7','#fff',1,14);const a=m&8?3:0,b=m&2?13:16,t=m&1?3:0,u=m&4?12:16;R(g,'#7cc4e8',a,t,b-a,u-t);R(g,'#b8e3f6',a,t,b-a,1)},
+ y(g){R(g,'rgba(0,0,0,.15)',4,14,9,2);R(g,'#b9c0c6',4,1,8,4);R(g,'#fbfaf6',5,2,6,2);R(g,'#b9c0c6',4,5,8,9);R(g,'#fbfaf6',5,6,6,7);R(g,'#cfe3ee',6,7,4,4)},
+ z(g){R(g,'rgba(0,0,0,.15)',1,14,15,2);R(g,'#8d949a',1,1,14,13);R(g,'#f4f6f7',2,2,12,11);R(g,'#5b6168',4,4,8,8);R(g,'#9fcbe6',5,5,6,6);R(g,'#d9eef8',5,5,2,2);R(g,'#3b82c4',10,2,2,1)},
+ j(g,m){slab(g,m,'#5a3520','#a5683f','#c08a4f',2,13)},
+ h(g,m){R(g,'#6b4a2f',0,0,16,15);R(g,'#efe8d4',1,1,14,13);R(g,'#ddd3b8',1,9,14,1);R(g,'#8a6a4a',m&2?3:11,6,2,3);R(g,'rgba(0,0,0,.18)',0,15,16,1)},
  k(g){R(g,'rgba(0,0,0,.18)',1,13,15,3);R(g,'#8a6a3a',1,4,14,10);R(g,'#c9a46a',2,5,12,8);R(g,'#b08a52',2,8,12,1);R(g,'#8a6a3a',3,0,9,5);R(g,'#d8b67e',4,1,7,3);R(g,'#b08a52',7,1,1,3)}};
-function roomPaint(key){const c=C(16,16),g=c.getContext('2d'),ch=key[0],m=parseInt(key.slice(1)),v=+key.split(':')[1];
+function roomPaint(key){const c=C(16,16),g=c.getContext('2d'),ch=key[0],m=parseInt(key.slice(1)),[,vs,fl]=key.split(':'),v=+vs;
  if(ch===' '){R(g,'#0d0f12',0,0,16,16);return c}
  if(ROOM_WALL.includes(ch)){rWall(g,ch,m);return c}
- rFloor(g,'.,_m'.includes(ch)?ch:'DESs'.includes(ch)?',':FLOOR_OF[ch]||'.',v);
+ rFloor(g,ROOM_FLOOR.includes(ch)?ch:'DESs^v'.includes(ch)?',':fl||FLOOR_OF[ch]||'.',v);
  if(ch==='D'){R(g,'#8d949a',0,6,16,1);R(g,'#8d949a',0,9,16,1);R(g,'#4a4139',0,0,2,16);R(g,'#4a4139',14,0,2,16)}
  else if(ch==='S'||ch==='s'){const up=ch==='S';R(g,up?'#cfc8ba':'#a9a294',0,0,16,16);for(let x=0;x<16;x+=4){R(g,up?'#e6e0d4':'#bdb6a8',x,0,1,16);R(g,up?'#9e968a':'#7d766b',x+3,0,1,16)}
   R(g,up?'rgba(255,255,255,.22)':'rgba(0,0,0,.2)',0,0,6,16);if(m&1){R(g,'#6b4a2f',0,0,16,2);R(g,'#9a6a45',0,0,16,1)}if(m&4)R(g,'#6b4a2f',0,14,16,2)}
+ else if(ch==='^'||ch==='v'){const up=ch==='^';R(g,up?'#cfc8ba':'#a9a294',0,0,16,16);for(let y=0;y<16;y+=4){R(g,up?'#e6e0d4':'#bdb6a8',0,y,16,1);R(g,up?'#9e968a':'#7d766b',0,y+3,16,1)}
+  R(g,up?'rgba(255,255,255,.22)':'rgba(0,0,0,.2)',0,0,16,6);if(m&8)R(g,'#6b4a2f',0,0,2,16);if(m&2)R(g,'#6b4a2f',14,0,2,16)}
  else if(ch==='E'){R(g,'#3b3f45',0,0,16,16);R(g,'#bfe6f6',1,1,14,15);R(g,'#e6f6fc',2,2,4,6);R(g,'#3b3f45',m&2?1:14,5,1,7);R(g,'#4fb06a',4,0,8,1)}
  else if(FUR[ch])FUR[ch](g,m,v);
  return c}
@@ -789,7 +860,7 @@ uiCmds.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!u
 uiEl.addEventListener('click',e=>{if(ui&&ui.mode==='msg'&&!e.target.closest('button'))uiOk()});
 
 /* 音楽（BGM）: 「音を出す」ボタン（か M キー）を押したときだけ鳴る。はじめは鳴らない（ユーザーの指示）。もう一度押すと止まる
-   曲はこのプログラムで作ったオリジナル（音楽のファイルは使っていない）。場所で曲が変わる: 外 town・小学校の中 school・戦い battle・勝ったとき win
+   曲はこのプログラムで作ったオリジナル（音楽のファイルは使っていない）。場所で曲が変わる: 外 town・小学校の中 school・家の中 home・戦い battle・勝ったとき win（建物の中は ROOMS の bgm）
    1曲は lead（細い四角の波）・bass（三角の波）・drum（ノイズ）の3つ。長さの1は8分音符1つ分
    lead・bass: 音名+オクターブ（c4 がまん中のド、# はシャープ）/長さ（書かなければ1）。r は休み。| は小節の区切り（1小節＝8。読みとばす）
    roots: ベースの根音（半小節に1つ）。bp: 半小節ぶんのベースの形 [根音から何半音上か（null は休み）, 長さ]（2つあれば交互に使う）
@@ -810,6 +881,9 @@ const SONGS={
    'd5 d5 f5 a5 d6/2 a5/2 | e5 e5 g5 b5 e6/2 b5/2 | c5 c5 f5 a5 c6/2 a5/2 | d5 d5 g5 b5 d6/2 b5/2 | a5/3 g5 f5/2 d5/2 | g#5/3 b5 e6/2 d6/2 | c6/2 a5 f5 c6/2 d6/2 | e6/2 b5/2 g#5/2 e5/2',
   roots:'a2 a2 a2 a2 f2 f2 g2 g2 a2 a2 a2 a2 f2 f2 e2 e2 d2 d2 e2 e2 f2 f2 g2 g2 d2 d2 e2 e2 f2 f2 e2 e2',bp:[[[0,1],[12,1],[0,1],[12,1]]],
   drum:('khskkhsh'.repeat(7)+'ksksssss').repeat(2)},
+ home:{name:'ひと休み',bpm:92,duty:.125,loop:true,
+  lead:'f5/3 e5 c5/2 a4/2 | d5/3 e5 f5/2 a5/2 | bb5/3 a5 g5/2 f5/2 | e5/4 g5/2 c5/2 | f5/3 e5 c5/2 a4/2 | d5/2 f5/2 a5/2 d6/2 | bb5/2 a5 g5 e5/2 g5/2 | f5/6 r/2',
+  roots:'f2 f2 d2 d2 bb2 bb2 c3 c3 f2 f2 d2 d2 g2 c3 f2 f2',bp:[[[0,1],[7,1],[12,1],[7,1]]],drum:''},
  win:{name:'勝ったとき',bpm:150,duty:.25,loop:false,
   lead:'c5 e5 g5 c6/3 | a5 f5 a5 c6/2 | b5 g5 b5 d6/2 | c6/6',bass:'c3/6 f2/5 g2/5 c3/6',drum:''}};
 const midi=n=>{const m=/^([a-g])(#|b)?(\d)$/.exec(n);if(!m)throw new Error('音名がちがう: '+n);return 12*(+m[3]+1)+{c:0,d:2,e:4,f:5,g:7,a:9,b:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
@@ -834,7 +908,7 @@ function bgmTick(){const c=BGM.ctx,s=BGM.st;if(!c||!s)return;const S=SONGS[s.k],
  while(s.t0+s.u*spu<now+.25){if(!S.loop&&s.u>=S.L)return;for(const e of S.ev[s.u%S.L])bgmNote(c,s.g,S,e,s.t0+s.u*spu,spu);s.u++}}
 function bgmPlay(k){const c=BGM.ctx;if(BGM.st){const g=BGM.st.g;g.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>g.disconnect(),700)}
  BGM.song=k;BGM.st=null;if(!k)return;const g=c.createGain();g.connect(BGM.out);BGM.st={k,g,t0:c.currentTime+.08,u:0};bgmTick()}
-const bgmWant=()=>ui&&ui.k==='battle'?(ui.won?'win':'battle'):room?'school':'town';
+const bgmWant=()=>ui&&ui.k==='battle'?(ui.won?'win':'battle'):room?ROOMS[room].bgm||'school':'town';
 const bSEl=document.getElementById('bS');
 function soundToggle(){
  if(!BGM.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){bSEl.textContent='音が出せません';bSEl.disabled=true;return}

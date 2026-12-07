@@ -21,7 +21,8 @@ fs.writeFileSync(tmp,s);
  console.log(await p.evaluate(()=>{const{LMS,LMT,N,W,at,NB,walk,P}=__t;const seen=new Uint8Array(N),q=[];const s=at(P.x,P.y);seen[s]=1;q.push(s);
   while(q.length){const i=q.pop(),x=i%W,y=(i-x)/W;for(const[dx,dy]of NB){const j=at(x+dx,y+dy);if(j>=0&&!seen[j]&&walk(j)){seen[j]=1;q.push(j)}}}
   return LMS.map(L=>{const T=LMT[L.t];let tot=0,ok=0;for(let y=0;y<T.h;y++)for(let x=0;x<T.w;x++)if(T.walk(x,y)){tot++;if(seen[at(L.x0+x,L.y0+y)])ok++}
-   return `${L.n}（本物 ${L.px},${L.py} → 置いた所 ${L.x0},${L.y0}〜${L.x0+T.w-1},${L.y0+T.h-1}）: 本物から ${Math.hypot(L.x0+T.w/2-L.px,L.y0+T.h/2-L.py).toFixed(1)}マス / 歩いて入れるマス ${ok}/${tot}`}).join('\n')}));
+   const fake=(L.kd||'').includes('本物にはない');
+   return `${L.n}（${fake?'ゲーム用・本物にはない':'本物 '+L.px+','+L.py} → 置いた所 ${L.x0},${L.y0}〜${L.x0+T.w-1},${L.y0+T.h-1}）: ${fake?'':'本物から '+Math.hypot(L.x0+T.w/2-L.px,L.y0+T.h/2-L.py).toFixed(1)+'マス / '}歩いて入れるマス ${ok}/${tot}`}).join('\n')}));
  console.log(await p.evaluate(()=>{const{K,X,W,H,at,isRoad,HOUSE}=__t;let n=0,bad=0;const rd=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&isRoad(at(x,y));
   for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const i=at(x,y);if(K[i]!==HOUSE||(X[i]>>2)!==0)continue;n++;
    if(!((rd(x,y-1)&&rd(x+1,y-1))||(rd(x,y+2)&&rd(x+1,y+2))||(rd(x-1,y)&&rd(x-1,y+1))||(rd(x+2,y)&&rd(x+2,y+1))))bad++}
@@ -50,7 +51,9 @@ fs.writeFileSync(tmp,s);
    await step(['ArrowDown','ArrowLeft','ArrowRight','ArrowUp'][pos[2]]);res.push(`${R} の「${ch}」 → ${await area()}`);
    const R2=await p.evaluate(()=>__t.room);
    for(const[ch2,w2]of await p.evaluate(r=>Object.entries(__t.ROOMS[r].warps),R2))if(w2.to===R){
-    await step('ArrowLeft');res.push(`${R2} の「${ch2}」 → ${await area()}`)}}
+    const d=await p.evaluate(([r,ch])=>{const M=__t.ROOMS[r],P=__t.P;for(const[dx,dy,k]of[[-1,0,'ArrowLeft'],[1,0,'ArrowRight'],[0,-1,'ArrowUp'],[0,1,'ArrowDown']])if(M.at(P.x+dx,P.y+dy)===ch)return k;return null},[R2,ch2]);
+    if(!d){res.push(`${R2} の「${ch2}」が着いた所のとなりにない（NG）`);continue}
+    await step(d);res.push(`${R2} の「${ch2}」 → ${await area()}`)}}
   const ex2=await p.evaluate(r=>{const M=__t.ROOMS[r];for(let y=0;y<M.H;y++)for(let x=0;x<M.W;x++)if(M.at(x,y)==='E')return[x,y-1];return null},R);
   if(ex2){await p.evaluate(([r,x,y])=>__t.goTo(r,x,y,0),[R,ex2[0],ex2[1]]);await p.waitForTimeout(100);await step('ArrowDown');res.push(`${R} の出口 → ${await area()}`)}}
  console.log(res.join('\n'));
@@ -92,6 +95,8 @@ fs.writeFileSync(tmp,s);
   const T=TL[TL.length-1],m0=await meet(T);await p.keyboard.press('z');await p.waitForTimeout(200);r.push('戦い '+await st());
   for(let i=0;i<120&&await p.evaluate(()=>__t.ui&&!__t.ui.won);i++){await p.keyboard.press('z');await p.waitForTimeout(30)}r.push('勝ち '+await st());
   for(let i=0;i<20&&await p.evaluate(()=>!!__t.ui);i++){await p.keyboard.press('z');await p.waitForTimeout(30)}await p.waitForTimeout(100);r.push('戦いのあと '+await st());
+  {const L=await p.evaluate(()=>{const L=__t.LMS.find(L=>L.t==='bighouse');const t=__t.LMT[L.t].enter.tiles[0];return[L.x0+t[0],L.y0+t[1]+1]});
+   await p.evaluate(([x,y])=>__t.goTo(null,x,y,3),L);await p.waitForTimeout(200);await step('ArrowUp');await p.waitForTimeout(200);r.push('大きな家の中 '+await st())}
   await p.click('#bS');await p.waitForTimeout(100);r.push('「音を消す」 '+await st());
   console.log('音楽の切り替え: '+r.join(' → '))}
  console.log('エラー（音楽のあと）:',errs.length?errs:'なし');
