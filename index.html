@@ -733,7 +733,8 @@ function portrait(p){const c=C(32,32),g=c.getContext('2d'),S='#f3c6a0',D='#2a1f1
    名前は「にむしゅん（ワルイージの姿）」（ユーザーが決めた名前。文字だけ。見た目はほかのゲームのキャラクターを使わない）
    見た目は「背が異様に高くて目つきが悪い」「服は紫と黒ベース、髪はちょい長めストレート、顎はシャープ」（ユーザーの指示）: tallMan（16×30。ふつうの人の2倍の背）と tallFace（戦いの顔）。
    紫のコート・黒いシャツとズボン、黒いストレートの髪（まん中で分けて あごの下まで）、とがったあご、ひげ（ユーザーが描いた形「\/\/」。左右それぞれ下にとがった山が2つで、外の先は上にはね上がる。ほおを少し広げて、その中に入れている）
-   x,y: 立つ場所（1階のろうか、玄関の3マス先）。動かずに玄関のほうを向いている。たおすとエンドロール（rollStart） */
+   x,y: 立つ場所（1階のろうか、玄関の3マス先）。動かずに玄関のほうを向いている。
+   戦い（docs/設定とストーリー.md）: ふつうに戦うと負ける。「共有する」3回で特殊勝利 → エンドロール（rollStart）。win は そのあとの せりふ（「一旦いまのまま」） */
 function tallMan(dir,fr,p){const c=C(16,30),g=c.getContext('2d'),D='#14120f',S=p.s,side=dir===1||dir===2,q=[];
  if(side){q.push([p.lg,fr===1?6:7,20,2,fr===2?7:8],[p.lg,fr===2?6:8,20,2,fr===1?7:8],[p.sh,fr===1?5:6,27,3,1],[p.sh,fr===2?7:8,27,3,1],[p.coat,6,11,4,10],[S,6,2,5,7],[S,6,9,3,1],[S,6,10,2,1],[p.h,5,0,7,4],[p.h,9,3,3,9],[p.coat,fr===1?6:fr===2?8:7,12,2,8],[S,fr===1?6:fr===2?8:7,20,2,1])}
  else{q.push([p.lg,6,20,2,fr===1?7:8],[p.lg,8,20,2,fr===2?7:8],[p.sh,5,27,3,1],[p.sh,8,27,3,1],[p.coat,5,11,6,10],[p.coat,4,12,1,8],[p.coat,11,12,1,8],[S,4,20,1,1],[S,11,20,1,1],[S,5,2,6,7],[S,6,9,4,1],[S,7,10,2,1],[p.h,4,0,8,4]);
@@ -761,9 +762,8 @@ function tallFace(p){const c=C(32,32),g=c.getContext('2d'),D='#14120f',S=p.s,H=p
  ['#..........#','##........##','.####..####.','.##########.','..#.#..#.#..'].forEach((r,y)=>[...r].forEach((v,x)=>v==='#'&&R(g,H,10+x,14+y,1,1)));
  R(g,M,14,20,4,1);
  return c}
-const BOSSES={house1:[{cls:'大きな家',name:'にむしゅん（ワルイージの姿）',hp:15,x:10,y:9,line:'……よく 来たな。 待っていたぞ。',place:'家',bg:'home',tall:1,
+const BOSSES={house1:[{cls:'大きな家',name:'にむしゅん（ワルイージの姿）',hp:15,x:10,y:9,line:'……よく 来たな。 待っていたぞ。',bg:'home',tall:1,
  pal:{coat:'#4b2a6e',in:'#141218',lg:'#16141b',h:'#141217',s:'#e6c3a5',sh:'#0c0b10'},
- taunt:['「ここは わたしの 家だ！」','クッションを 投げてきた！','「くつを ぬぎなさい！」','テレビの リモコンを 投げてきた！','上から じろっと にらんできた！'],
  win:n=>[`${n.name}「……まいった。 きみの 勝ちだ。」`,`${n.name}は すうっと 消えていった……。`]}]};
 const teacherWin=n=>[`${n.name}「……今日は 自習に します」`,`${n.name}は 職員室に 帰っていった。`];
 for(const[id,R0]of Object.entries(ROOMS))R0.npcs=[...(TEACHERS[id]||[]).map(([cls,name,hp,line,pal])=>{const z=R0.zones.find(z=>z[0]===cls),x=z[1]+4,y=z[2]+2;
@@ -887,45 +887,51 @@ ov.addEventListener('click',e=>{const r=ov.getBoundingClientRect();warpIdx(neare
 document.fonts&&document.fonts.ready.then(drawOv);
 
 /* 会話と戦い: 先生にぶつかる → 話しかけられる（戦う／やめる） → 戦い
-   大きな家の ラスボス にむしゅん（BOSSES。背の高い人）も同じ戦い・同じコマンド。せりふ（taunt・win）と背景（bg:'home'）だけちがう。たおすとエンドロール（rollStart）
-   コマンド: 先生の言うことを聞く・反抗する・逃げ出す・特殊スキル（叫ぶ・チャイムのまね・黒板をひっかく）
-   どのコマンドでも先生に 2〜6 のダメージが入るので、どれをえらんでも かならず たおせる（ユーザーの指示）
-   主人公の名前は HERO_NAME（いまは「れいや」。ユーザーが「一旦」と決めた名前）
-   先生の こうげきで 主人公の HP は へるが、1 より下にはならない（負けない）。たおした先生は、校舎の外に出るまで教室からいなくなる */
+   大きな家の ラスボス にむしゅん（BOSSES。背の高い人）も同じ戦い・同じコマンド。効き方と、相手の番（ガントバシー）と、背景（bg:'home'）がちがう
+   コマンド（ユーザーが決めた。くわしくは docs/設定とストーリー.md）: 辞める・共有する・反抗する・逃げる
+   先生: 辞める・反抗する で 3〜5 のダメージ（たおせる）。共有する は「興味が ないようだ」で 0。逃げる は かならず逃げられる（影が薄い）
+   にむしゅん: 辞める（「興味ないね」）・反抗する（効かない）は 0。共有する を3回で 特殊勝利 → エンドロール（勝ったときのエンドは「一旦いまのまま」）
+     にむしゅんの番は ガントバシー（4〜6）。主人公の HP が 0 になると負け →「れいやは 影に 帰った。」→ 最初から（タイトル画面。toStart）
+   主人公の名前は HERO_NAME（いまは「れいや」。名前は「そのままでいい」）
+   先生の こうげきで 主人公の HP は へるが、1 より下にはならない（先生には負けない）。たおした先生は、校舎の外に出るまで教室からいなくなる */
 const uiEl=document.getElementById('ui'),btEl=document.getElementById('bt'),uiBox=document.getElementById('uiBox'),uiTxt=document.getElementById('uiTxt'),uiNx=document.getElementById('uiNx'),uiSr=document.getElementById('uiSr'),uiCmds=document.getElementById('uiCmds');
 const btFace=document.getElementById('btFace'),btName=document.getElementById('btName'),btBar=document.getElementById('btBar'),btHp=document.getElementById('btHp'),btCls=document.getElementById('btCls'),meHp=document.getElementById('meHp');
 let ui=null,typeT=0;
 const HERO_NAME='れいや';document.getElementById('meName').textContent=HERO_NAME;
 const dice=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const CMDS=[['listen','先生の言うことを聞く'],['rebel','反抗する'],['run','逃げ出す'],['skill','特殊スキル']];
-const SKILLS=[['shout','叫ぶ'],['chime','チャイムのまね'],['board','黒板をひっかく'],['back','もどる']];
+const CMDS=[['quit','辞める'],['share','共有する'],['rebel','反抗する'],['run','逃げる']];
+const one=a=>a[dice(0,a.length-1)],CLUBS=['卓球部','テニス部'],REBELS=['「いやだよーいわんよー」','「耐えられんわ、こんなイジメ」'];
+const SHARE=[n=>`${n.name}は 一瞬 動揺した。`,n=>`${n.name}は 人の心を 取り戻しそうだ。`,n=>`${n.name}は ${HERO_NAME}との 過去を 思い出した。`];
+/* ACT[コマンド](相手) → [文, 相手へのダメージ, 特殊勝利か]。逃げる は pick の中 */
 const ACT={
- listen:n=>[[`${HERO_NAME}は 先生の言うことを すなおに 聞いた。`,`${n.name}は 感動して 泣きだした！`],dice(2,4)],
- rebel:n=>[[`${HERO_NAME}は「いやです！」と 反抗した！`,`${n.name}の 心が ゆれた！`],dice(3,5)],
- run:n=>[[`${HERO_NAME}は ${n.place||'教室'}から 逃げ出した！`,`${n.name}は 追いかけてきて、すべって ころんだ！`],dice(2,4)],
- shout:n=>[[`${HERO_NAME}は おなかの底から 叫んだ！「わーーーっ！！」`,`${n.name}の 耳が キーンと なった！`],dice(4,6)],
- chime:n=>[[`${HERO_NAME}は「キーンコーンカーンコーン」と チャイムの まねをした！`,`${n.name}は 授業が 終わったと かんちがいした！`],dice(3,6)],
- board:n=>[[`${HERO_NAME}は 黒板を ツメで ひっかいた！ キキーーッ！`,`${n.name}は 耳を ふさいだ！`],dice(4,5)]};
+ quit:n=>[[`${HERO_NAME}は ${one(CLUBS)}を 辞めた。`,n.boss?`${n.name}「興味ないね」`:`${n.name}は 動揺した！`],n.boss?0:dice(3,5)],
+ share:n=>n.boss?[[`${HERO_NAME}は 思い出を 共有した。`,SHARE[ui.share++](n)],0,ui.share>=3]:[[`${HERO_NAME}は 思い出を 共有した。`,`${n.name}は 興味が ないようだ。`],0],
+ rebel:n=>[[`${HERO_NAME}は${one(REBELS)}と 反抗した。`,...(n.boss?[`${n.name}には 効かない！`]:[])],n.boss?0:dice(3,5)]};
 const TAUNT=['「廊下に 立ってなさい！」','「宿題を 2倍にします！」','チョークを 投げてきた！','「先生の目を 見なさい！」','黒板を バンッと たたいた！','「静かに しなさい！」'];
 function talk(n){keys.clear();dash=false;n.dir=[3,2,1,0][P.dir];ui={k:'talk',n,mode:'pick',opts:[['fight','戦う'],['no','やめる']],sel:0};show(`${n.cls}の ${n.name}「${n.line}」`)}
-function battle(n){ui={k:'battle',n,hp:n.hp,max:n.hp,me:20,meMax:20,mode:'msg',sel:0,last:0};
+function battle(n){ui={k:'battle',n,hp:n.hp,max:n.hp,me:20,meMax:20,mode:'msg',sel:0,last:0,share:0};
  const g=btFace.getContext('2d');g.clearRect(0,0,32,32);g.drawImage((n.tall?tallFace:portrait)(n.pal),0,0);btFace.classList.remove('hit','gone');btCls.textContent=n.cls;btEl.classList.toggle('home',n.bg==='home');
  say([`${n.name}との 戦いが はじまった！`],menu)}
 function menu(){ui.mode='pick';ui.opts=CMDS;ui.sel=ui.last;show('どうする？')}
-function skillMenu(){ui.mode='pick';ui.opts=SKILLS;ui.sel=0;show('どの 特殊スキルを つかう？')}
 function pick(id){const n=ui.n;
- if(id==='no'){uiClose();return}if(id==='fight'){battle(n);return}if(id==='skill'){ui.last=3;skillMenu();return}if(id==='back'){menu();return}
- const c=CMDS.findIndex(c=>c[0]===id);if(c>=0)ui.last=c;
- const[ls,d]=ACT[id](n),q=[...ls,[`${n.name}に ${d}の ダメージ！`,()=>{ui.hp=Math.max(0,ui.hp-d);hit(btFace,'hit')}]];
+ if(id==='no'){uiClose();return}if(id==='fight'){battle(n);return}
+ ui.last=CMDS.findIndex(c=>c[0]===id);
+ if(id==='run'){say(['影が薄くて 気づかれなかった。'],uiClose);return}
+ const[ls,d,sp]=ACT[id](n),q=[...ls];
+ if(sp){const w=n.win(n);q[q.length-1]=[q[q.length-1],()=>{ui.won=true}];q.push(...w.slice(0,-1),[w[w.length-1],()=>hit(btFace,'gone')]);say(q,()=>{beaten.add(n.id);uiClose();rollStart()});return}
+ q.push([`${n.name}に ${d}の ダメージ${d?'！':'。'}`,()=>{if(d){ui.hp=Math.max(0,ui.hp-d);hit(btFace,'hit')}}]);
  if(ui.hp-d<=0){q.push([`${n.name}を たおした！`,()=>{hit(btFace,'gone');ui.won=true}],...n.win(n));say(q,()=>{beaten.add(n.id);uiClose();if(n.boss)rollStart();else fadeAt=performance.now()});return}
- const tl=n.taunt||TAUNT,t=tl[dice(0,tl.length-1)],e=Math.min(dice(1,3),ui.me-1);
+ if(n.boss){const e=dice(4,6);q.push(`${n.name}の ガントバシー！`,[`${HERO_NAME}は ${e}の ダメージを うけた！`,()=>{ui.me=Math.max(0,ui.me-e);hit(btEl,'ouch')}]);
+  if(ui.me-e<=0){q.push(`${HERO_NAME}は 影に 帰った。`,'これじゃあ「レイヤもブラック」だよ');say(q,()=>{uiClose();toStart()});return}
+  say(q,menu);return}
+ const t=one(TAUNT),e=Math.min(dice(1,3),ui.me-1);
  q.push(t[0]==='「'?n.name+t:`${n.name}は ${t}`,[e>0?`${HERO_NAME}は ${e}の ダメージを うけた！`:`${HERO_NAME}は なんとか もちこたえた！`,()=>{ui.me-=e;hit(btEl,'ouch')}]);say(q,menu)}
 function hit(el,k){el.classList.remove(k);void el.offsetWidth;el.classList.add(k)}
 function say(q,then){ui.mode='msg';ui.q=q;ui.then=then;next()}
 function next(){const it=ui.q.shift();if(it===undefined){const f=ui.then;ui.then=null;if(f)f();return}const[t,fx]=Array.isArray(it)?it:[it];if(fx)fx();show(t)}
 function show(t){clearInterval(typeT);ui.text=t;ui.shown=reduce?t.length:0;if(ui.shown<t.length)typeT=setInterval(()=>{if(!ui||ui.shown>=ui.text.length){clearInterval(typeT);return}ui.shown++;uiDraw()},28);uiDraw()}
 function uiOk(){if(!ui)return;if(ui.mode==='pick'){pick(ui.opts[ui.sel][0]);return}if(ui.shown<ui.text.length){ui.shown=ui.text.length;clearInterval(typeT);uiDraw();return}next()}
-function uiBack(){if(!ui)return;if(ui.mode==='msg'){uiOk();return}if(ui.k==='talk')uiClose();else if(ui.opts===SKILLS)menu()}
+function uiBack(){if(!ui)return;if(ui.mode==='msg'){uiOk();return}if(ui.k==='talk')uiClose()}
 function uiMove(d){if(!ui||ui.mode!=='pick')return;const n=ui.opts.length,s=ui.sel;ui.sel=d===1&&s%2?s-1:d===2&&s%2===0&&s+1<n?s+1:d===3&&s>=2?s-2:d===0&&s+2<n?s+2:s;uiDraw()}
 function uiKey(e){const k=e.key;let f=null;
  if(k in KM)f=()=>uiMove(KM[k]);else if(k==='z'||k==='Z'||k==='Enter'||k===' ')f=uiOk;else if(k==='x'||k==='X'||k==='Escape'||k==='Shift')f=uiBack;
@@ -968,8 +974,9 @@ function rollStart(){keys.clear();dash=false;rollIn.innerHTML=credits();rollEl.h
  const H=rollEl.clientHeight,h=rollIn.offsetHeight;roll.anim=rollIn.animate([{transform:`translateY(${H}px)`},{transform:`translateY(${-h}px)`}],{duration:(H+h)/H*7000,easing:'linear',fill:'forwards'});roll.anim.onfinish=rollFinish}
 function rollFinish(){if(!roll||roll.end)return;roll.end=true;rollEnd.hidden=false;rollSkip.hidden=true;abMode('roll','戻る','タイトルに戻る');if(!reduce)rollIn.hidden=true}
 function rollOk(){if(!roll||performance.now()-roll.t0<800)return;if(!roll.end){if(roll.anim)roll.anim.finish();rollFinish();return}rollToTitle()}
-function rollToTitle(){if(!roll)return;if(roll.anim)roll.anim.cancel();roll=null;rollEl.hidden=true;rollIn.hidden=false;scrEl.classList.remove('r-on');
- beaten.clear();room=null;WP=null;const i=nearestWalk(276,104);P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;P.dir=0;save();hud();drawOv();titleShow();fadeAt=performance.now()}
+function rollToTitle(){if(!roll)return;if(roll.anim)roll.anim.cancel();roll=null;rollEl.hidden=true;rollIn.hidden=false;scrEl.classList.remove('r-on');toStart()}
+/* 最初から: たおした人をもどし、はじめの場所（西福田交差点の近く）に置いて、タイトル画面へ（エンドロールのあと・にむしゅんに負けたとき） */
+function toStart(){beaten.clear();room=null;WP=null;const i=nearestWalk(276,104);P.x=P.fx=i%W;P.y=P.fy=(i-P.x)/W;P.t=1;P.dir=0;save();hud();drawOv();titleShow();fadeAt=performance.now()}
 function rollKey(e){const k=e.key;if(k==='Enter'||k===' '||k==='z'||k==='Z'){e.preventDefault();if(!e.repeat)rollOk()}else if(k in KM)e.preventDefault()}
 rollEl.addEventListener('click',e=>{if(roll&&!roll.end&&!e.target.closest('button'))rollOk()});
 rollBack.addEventListener('click',()=>{if(roll&&roll.end)rollToTitle()});
