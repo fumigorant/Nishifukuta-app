@@ -48,6 +48,14 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "playground": {
+      "commit": "60e6c443233dcc096fe1b0f571d009689815ad92",
+      "computedHash": "2ee197a4e6e572aafc0a26c19c4fa6c4062327cc810e0c6d9563332a29c34cb2",
+      "installMode": "copy",
+      "skillPath": "plugins/playground/skills/playground/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
     "remotion-to-hyperframes": {
       "commit": "f20e7eaaca8f7302e5ee6e6590757861c43f6147",
       "computedHash": "ea21b96d1a9a033f89585f2c4d01506f35aab91768e49c9c6b704a6eee972777",
