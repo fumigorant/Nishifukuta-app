@@ -108,3 +108,6 @@ docs/                       資料（画像/ に画面・タイトル画面・�
 .claude/settings.json       HYPERFRAMES_NO_TELEMETRY=1（HyperFrames の使ったようす・感想を送らない。ユーザーの指示）
 skills-lock.json            入れたスキルの出どころ（`npx skills add` が作る）
 ```
+
+上のスキルは、クラウドの環境「Default」の準備の手順（setup script）でも `~/.claude/skills` に入れている（ユーザーの指示。
+ほかのリポジトリでも使えるように）。環境の変数にも HYPERFRAMES_NO_TELEMETRY=1 を入れている。
