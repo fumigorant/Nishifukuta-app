@@ -16,6 +16,14 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "frontend-slides": {
+      "commit": "9906a34d640d2111f724544cbc50f7f130569ae1",
+      "computedHash": "1c6781287ffc504332ec81a61bc7766d2fcee8d2c99d76a463e53bba4c55b840",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "zarazhangrui/frontend-slides",
+      "sourceType": "github"
+    },
     "hyperframes": {
       "commit": "f20e7eaaca8f7302e5ee6e6590757861c43f6147",
       "computedHash": "20419ad04596f04d19613fa821b6d5a76f554e6fd2d8214b9ca7872bb6d42e31",
@@ -38,6 +46,14 @@
       "installMode": "copy",
       "skillPath": "skills/hyperframes-registry/SKILL.md",
       "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "commit": "bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382",
+      "computedHash": "0634d05b0db7b63057386f22005717c2a4757426b2e719817d6092c738cb6cd2",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
       "sourceType": "github"
     },
     "media-use": {
@@ -86,6 +102,14 @@
       "installMode": "copy",
       "skillPath": "skills/style-sampling/SKILL.md",
       "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "visual-explainer": {
+      "commit": "916b21212eac7ed002d00ef5dd12695099775521",
+      "computedHash": "356cfb7f457ae056c0298808708c7eb7d6219badda2ad67e1c0784173e47c39f",
+      "installMode": "copy",
+      "skillPath": "plugins/visual-explainer/SKILL.md",
+      "source": "nicobailon/visual-explainer",
       "sourceType": "github"
     }
   },

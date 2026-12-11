@@ -100,6 +100,11 @@ docs/                       資料（画像/ に画面・タイトル画面・�
                             書き出しのあとに公開の場所へ感想を送る決まりがあるが、ユーザーの指示で止めている）
 .claude/skills/playground/  ユーザーの指示で入れたスキル（Anthropic 公式プラグイン集から。さわると図がその場で変わる、
                             1ファイルの HTML（説明・探検用のページ）を作る。外とは通信しない）
+.claude/skills/visual-explainer/  ユーザーの指示で入れたスキル（nicobailon。むずかしい話を、図・表・動きのある1枚の HTML にする）
+.claude/skills/frontend-slides/   ユーザーの指示で入れたスキル（zarazhangrui。動きのある HTML のスライドを作る。パワポを HTML に変える。
+                            Vercel に公開する手順もあるが、ユーザーに聞いてからだけ）
+.claude/skills/impeccable/        ユーザーの指示で入れたスキル（pbakaus。デザインの点検・仕上げ。使うとき GitHub から
+                            「エンジン」のプログラムを取ってきて動かす（SHA-256 で確かめてから））
 .claude/settings.json       HYPERFRAMES_NO_TELEMETRY=1（HyperFrames の使ったようす・感想を送らない。ユーザーの指示）
 skills-lock.json            入れたスキルの出どころ（`npx skills add` が作る）
 ```
