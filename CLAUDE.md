@@ -94,5 +94,9 @@ docs/                       資料（画像/ に画面・タイトル画面・�
 元データ_OpenStreetMap/     取ってきた元データ（JSON）
 マップデータ/grid_final.json プログラムの出力（途中のファイルは .gitignore で入れない）
 .claude/skills/frontend-design/  ユーザーの指示で入れたスキル（Anthropic 公式。見た目のよい HTML ページを作るときのデザインの考え方）
+.claude/skills/hyperframes ほか8つ  ユーザーの指示で入れたスキル（HeyGen 公式の HyperFrames。HTML で説明動画・スライドを作る。
+                            hyperframes・hyperframes-cli・hyperframes-registry・media-use・style-sampling・slideshow・
+                            reverse-any-video・remotion-to-hyperframes・figma。使ったようすを PostHog に送る仕組みと、
+                            書き出しのあとに公開の場所へ感想を送る決まりがある。止めるのは HYPERFRAMES_NO_TELEMETRY=1）
 skills-lock.json            入れたスキルの出どころ（`npx skills add` が作る）
 ```
