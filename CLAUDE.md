@@ -93,4 +93,6 @@ docs/                       資料（画像/ に画面・タイトル画面・�
   テスト/check.js           点検
 元データ_OpenStreetMap/     取ってきた元データ（JSON）
 マップデータ/grid_final.json プログラムの出力（途中のファイルは .gitignore で入れない）
+.claude/skills/frontend-design/  ユーザーの指示で入れたスキル（Anthropic 公式。見た目のよい HTML ページを作るときのデザインの考え方）
+skills-lock.json            入れたスキルの出どころ（`npx skills add` が作る）
 ```
